@@ -7,6 +7,11 @@ All notable changes to **FeatLens** are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
+- `basis="shared_per_layer"` for `grid` / `compare` / `FeatureGrid` (and `--basis` on the CLI): one
+  PCA basis per layer, shared by all models, so colors are comparable across models that share a
+  feature space, such as a fine-tuned model and its pretrained base. Models must have the same
+  feature dimension; a clear error says so otherwise. Documented with a before/after fine-tuning
+  example ([#26](https://github.com/turhancan97/FeatLens/issues/26)).
 - Offline CPU tests for the Hugging Face, torch.hub and external-repository adapters
   (`tests/test_adapters.py`); CI now installs the `hf` extra so they run on every job
   ([#39](https://github.com/turhancan97/FeatLens/pull/39), thanks

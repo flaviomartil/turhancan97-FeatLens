@@ -18,6 +18,41 @@ fl.grid(["dino_vitb16", "dinov2_vitb14"], "img.jpg", layers=[2, 5, 8, 11], overl
 The three entry points are thin wrappers over [`FeatureGrid`](api.md): `visualize` is one row
 (shared basis), `compare` is one column (per-tile basis), and `grid` is the full matrix.
 
+### Which tiles share colors
+
+With `method="pca"`, each color basis maps feature directions to RGB, so colors are only comparable
+between tiles that share a basis. Choose with `basis=`:
+
+| `basis` | One basis per | Colors comparable | Default for |
+|---|---|---|---|
+| `per_tile` | tile | within a tile only | `grid`, `compare` |
+| `shared_per_model` | row (one model, all its layers) | across a model's layers | `visualize` |
+| `shared_per_layer` | column (one layer, all models) | across models at the same layer | — |
+
+`shared_per_layer` is for models that **share a feature space**: a fine-tuned model next to its
+pretrained base, or checkpoints of one training run. There, the same color means the same feature
+direction in both models, so you can see *where* training changed the representation:
+
+```python
+models = [("pretrained", "timm:vit_base_patch16_224.augreg_in21k"),
+          ("fine-tuned", "timm:vit_base_patch16_224.augreg_in21k_ft_in1k")]
+fl.grid(models, "cat.jpg", layers=[2, 5, 8, -1], basis="shared_per_layer", img_size=448)
+```
+
+![The same ViT-B/16 before and after fine-tuning, with per-tile and with shared colors](https://raw.githubusercontent.com/turhancan97/FeatLens/main/examples/basis_finetune.jpg)
+
+With the default per-tile basis (top) every tile has its own colors, so the two models look
+different at every layer. With a shared basis (bottom) layers 2, 5 and 8 are nearly identical and
+only the last layer changed: fine-tuning mostly reshaped the top of the network.
+
+Two caveats:
+
+- The models must have the **same feature dimension**; otherwise FeatLens raises a clear error.
+- **Independently trained** models (say DINO and MAE, both ViT-B/16) have the same width but
+  unrelated feature spaces: dimension *i* of one has nothing to do with dimension *i* of the other.
+  A shared basis is then dominated by whichever model's features spread most, and says little about
+  either, so keep the default `per_tile` for them.
+
 Beyond the default PCA→RGB, pass `method="cosine" | "kmeans" | "foreground"` for other views, and
 `cache=True` to memoize extraction — see [Visualization methods](methods.md).
 
