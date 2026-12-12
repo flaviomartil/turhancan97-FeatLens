@@ -25,6 +25,14 @@ All notable changes to **FeatLens** are documented here. The format is based on
   ([#40](https://github.com/turhancan97/FeatLens/pull/40); closes
   [#22](https://github.com/turhancan97/FeatLens/issues/22)).
 
+### Fixed
+- Grid row labels: labels passed as `(label, spec)` are shown exactly as typed (no more `VGGT L/14`
+  → `14`), and models whose short names collide, such as two checkpoints of one timm model, are
+  labeled with their full spec so they can be told apart
+  ([#43](https://github.com/turhancan97/FeatLens/pull/43), thanks
+  [@luxiaoyu070](https://github.com/luxiaoyu070); closes
+  [#42](https://github.com/turhancan97/FeatLens/issues/42)).
+
 ## [0.4.0] - 2026-11-27
 
 ### Added
