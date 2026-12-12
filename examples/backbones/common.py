@@ -1,8 +1,9 @@
 """Shared helpers for the example loaders in this folder (not part of the featlens package).
 
-Each ``load_*.py`` exposes a ``load(...)`` function that returns a :class:`featlens.adapters.LoadedModel`,
-so the backbone can be passed to ``FeatureExtractor`` / ``FeatureGrid`` / ``ll.visualize`` like a
-built-in one, and a small command line that renders a layer row for one image.
+Each ``load_*.py`` exposes a ``load(...)`` function that returns a
+:class:`featlens.adapters.LoadedModel`, so the backbone can be passed to ``FeatureExtractor`` /
+``FeatureGrid`` / ``ll.visualize`` like a built-in one, and a small command line that renders a
+layer row for one image.
 
 Checkpoints are downloaded once into ``$FEATLENS_CACHE`` (default ``~/.cache/featlens``).
 """
@@ -11,15 +12,24 @@ from __future__ import annotations
 
 import argparse
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import torch
 
 from featlens.preprocess import IMAGENET_MEAN, IMAGENET_STD
 
-__all__ = ["IMAGENET_MEAN", "IMAGENET_STD", "cache_dir", "download", "check_state_dict",
-           "norm2_hook", "resample_pos_embed", "cli", "require_repo"]
+__all__ = [
+    "IMAGENET_MEAN",
+    "IMAGENET_STD",
+    "cache_dir",
+    "download",
+    "check_state_dict",
+    "norm2_hook",
+    "resample_pos_embed",
+    "cli",
+    "require_repo",
+]
 
 
 def cache_dir() -> Path:
@@ -60,21 +70,26 @@ def norm2_hook(blocks_attr: str = "blocks"):
 
 
 def check_state_dict(result, allowed_missing: Iterable[str] = ()) -> None:
-    """Fail loudly unless a non-strict ``load_state_dict`` only missed ``allowed_missing`` prefixes."""
+    """Fail unless a non-strict ``load_state_dict`` only missed ``allowed_missing`` prefixes."""
     allowed = tuple(allowed_missing)
     missing = [k for k in result.missing_keys if not k.startswith(allowed)]
     if missing or result.unexpected_keys:
-        raise RuntimeError(f"checkpoint mismatch - missing: {missing}, unexpected: {result.unexpected_keys}")
+        raise RuntimeError(
+            f"checkpoint mismatch - missing: {missing}, unexpected: {result.unexpected_keys}"
+        )
 
 
-def resample_pos_embed(state_dict: dict, model: torch.nn.Module, num_prefix_tokens: int = 1) -> None:
+def resample_pos_embed(
+    state_dict: dict, model: torch.nn.Module, num_prefix_tokens: int = 1
+) -> None:
     """Resize an absolute position embedding in ``state_dict`` to the model's grid, in place."""
     from timm.layers import resample_abs_pos_embed
 
     pe = state_dict.get("pos_embed")
     if pe is not None and pe.shape != model.pos_embed.shape:
         state_dict["pos_embed"] = resample_abs_pos_embed(
-            pe, new_size=model.patch_embed.grid_size, num_prefix_tokens=num_prefix_tokens)
+            pe, new_size=model.patch_embed.grid_size, num_prefix_tokens=num_prefix_tokens
+        )
 
 
 def cli(load_fn, description: str, extra_args=None) -> None:
@@ -82,16 +97,23 @@ def cli(load_fn, description: str, extra_args=None) -> None:
     import featlens as ll
 
     p = argparse.ArgumentParser(description=description)
-    p.add_argument("--image", default=str(Path(__file__).resolve().parents[1] / "images" / "sparrta_bridge.jpg"))
+    p.add_argument(
+        "--image",
+        default=str(Path(__file__).resolve().parents[1] / "images" / "sparrta_bridge.jpg"),
+    )
     p.add_argument("--layers", type=int, nargs="+", default=[2, 5, 8, -1])
     p.add_argument("--img-size", type=int, default=224)
     p.add_argument("--out", default=None, help="output PNG (default: <model>_layers.png)")
     if extra_args:
         extra_args(p)
     args = p.parse_args()
-    kwargs = {k: v for k, v in vars(args).items() if k not in {"image", "layers", "img_size", "out"}}
+    kwargs = {
+        k: v for k, v in vars(args).items() if k not in {"image", "layers", "img_size", "out"}
+    }
     lm = load_fn(img_size=args.img_size, **kwargs)
     out = args.out or f"{lm.name.split()[0].lower()}_layers.png"
     # A (label, LoadedModel) pair works anywhere a model spec does.
-    path = ll.visualize((lm.name, lm), args.image, layers=args.layers, img_size=args.img_size, out=out)
+    path = ll.visualize(
+        (lm.name, lm), args.image, layers=args.layers, img_size=args.img_size, out=out
+    )
     print(f"{lm.name}: {lm.num_blocks} blocks, patch {lm.patch_size} -> {path}")

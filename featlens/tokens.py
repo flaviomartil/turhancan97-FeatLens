@@ -8,8 +8,6 @@ the framework model-agnostic (adapted from ``FrozenBackbone._extract_dense_maps_
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import torch
 
 
@@ -19,7 +17,7 @@ def tokens_to_grid(
     h_feat: int,
     w_feat: int,
     layer_idx: int = 0,
-) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+) -> tuple[torch.Tensor, torch.Tensor | None]:
     """Normalize a layer output to ``([B, D, h, w], cls_or_None)``.
 
     Accepts rank-3 token sequences ``[B, N, D]`` or rank-4 maps ``[B, D, h, w]``
@@ -49,7 +47,7 @@ def tokens_to_grid(
             f"patch count {num_patches} ({h_feat}x{w_feat}). Check patch_size / image size."
         )
 
-    cls_token: Optional[torch.Tensor] = None
+    cls_token: torch.Tensor | None = None
     if num_prefix > 0:
         cls_token = token_tensor[:, 0, :].detach()
         token_tensor = token_tensor[:, num_prefix:, :]

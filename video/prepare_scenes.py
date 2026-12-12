@@ -31,8 +31,21 @@ TILE = 448
 
 # k-means cluster colors from the video palette (cluster ids are arbitrary, so only the
 # colors change, not the segmentation).
-CLUSTER_RGB = np.array([(80, 122, 255), (255, 127, 80), (52, 199, 89), (217, 127, 174),
-                        (234, 179, 77), (138, 107, 221), (85, 163, 152), (255, 204, 0)]) / 255
+CLUSTER_RGB = (
+    np.array(
+        [
+            (80, 122, 255),
+            (255, 127, 80),
+            (52, 199, 89),
+            (217, 127, 174),
+            (234, 179, 77),
+            (138, 107, 221),
+            (85, 163, 152),
+            (255, 204, 0),
+        ]
+    )
+    / 255
+)
 
 
 def save(rgb, path, size=TILE):
@@ -47,8 +60,8 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 def last_layer(spec, image, img_size=TILE):
     ex = FeatureExtractor(spec, layers=[-1], img_size=img_size).to(DEVICE)
     with torch.no_grad():
-        f = ex(ex.load_images([image]).to(DEVICE))[0, 0]   # [D, h, w]
-    return f.permute(1, 2, 0).float().cpu()                # [h, w, D]
+        f = ex(ex.load_images([image]).to(DEVICE))[0, 0]  # [D, h, w]
+    return f.permute(1, 2, 0).float().cpu()  # [h, w, D]
 
 
 def method_tiles():
@@ -65,35 +78,55 @@ def method_tiles():
 def correspondence():
     a, b = IMAGES / "cat_hires.jpg", IMAGES / "cat_cartoon.jpg"
     seed = (0.40, 0.40)
-    res = ll.correspond("dinov2_vitb14", a, b, layer=-1, seed=seed, topk=1, img_size=TILE,
-                        return_data=True)
+    res = ll.correspond(
+        "dinov2_vitb14", a, b, layer=-1, seed=seed, topk=1, img_size=TILE, return_data=True
+    )
     h, w = res["similarity"].shape[-2:]
-    (row, col), = res["matches"][0]
+    ((row, col),) = res["matches"][0]
     d = OUT / "correspond"
     d.mkdir(parents=True, exist_ok=True)
-    for src, name in [(a, "photo"), (b, "watercolor")]:        # squash, as FeatLens does
+    for src, name in [(a, "photo"), (b, "watercolor")]:  # squash, as FeatLens does
         Image.open(src).convert("RGB").resize((TILE, TILE), Image.LANCZOS).save(d / f"{name}.png")
-    (d / "match.json").write_text(json.dumps({
-        "seed": seed, "match": [(col + 0.5) / w, (row + 0.5) / h], "grid": [h, w],
-        "similarity": float(res["similarity"][0, row, col])}))
+    (d / "match.json").write_text(
+        json.dumps(
+            {
+                "seed": seed,
+                "match": [(col + 0.5) / w, (row + 0.5) / h],
+                "grid": [h, w],
+                "similarity": float(res["similarity"][0, row, col]),
+            }
+        )
+    )
     print(f"correspond: seed {seed} -> match cell ({row}, {col}) of {h}x{w}")
 
 
 def compare_backbones():
-    models = [("dino_vitb16", "DINO"), ("dinov3_vitb16", "DINOv3"), ("mae_vitb16", "MAE"),
-              ("siglip_vitb16", "SigLIP"), ("supervised_vitb16", "Supervised"),
-              ("perception_encoder_vitb16", "Perception Encoder")]
+    models = [
+        ("dino_vitb16", "DINO"),
+        ("dinov3_vitb16", "DINOv3"),
+        ("mae_vitb16", "MAE"),
+        ("siglip_vitb16", "SigLIP"),
+        ("supervised_vitb16", "Supervised"),
+        ("perception_encoder_vitb16", "Perception Encoder"),
+    ]
     for spec, _ in models:
         # 1024px (a 64x64 grid), as in the README gallery's compare_b16_market.png
-        save(methods.colorize(last_layer(spec, IMAGES / "market.jpg", 1024), "pca"),
-             OUT / "compare" / f"{spec}.png")
+        save(
+            methods.colorize(last_layer(spec, IMAGES / "market.jpg", 1024), "pca"),
+            OUT / "compare" / f"{spec}.png",
+        )
     (OUT / "compare" / "models.json").write_text(json.dumps(models))
 
 
 def visualize_row():
-    res = ll.visualize("dinov2_vitb14", IMAGES / "cat_hires.jpg", layers=[2, 5, 8, 11],
-                       img_size=TILE, return_data=True)
-    tiles = np.asarray(res["tiles"])                   # [rows, cols, H, W, 3]
+    res = ll.visualize(
+        "dinov2_vitb14",
+        IMAGES / "cat_hires.jpg",
+        layers=[2, 5, 8, 11],
+        img_size=TILE,
+        return_data=True,
+    )
+    tiles = np.asarray(res["tiles"])  # [rows, cols, H, W, 3]
     for j, layer in enumerate([2, 5, 8, 11]):
         save(tiles[0, j], OUT / "visualize" / f"layer_{layer}.png", size=TILE)
 
@@ -109,8 +142,14 @@ def vjepa_frames():
 
 if __name__ == "__main__":
     import sys
-    steps = {"methods": method_tiles, "correspond": correspondence, "visualize": visualize_row,
-             "vjepa": vjepa_frames, "compare": compare_backbones}
-    for name in (sys.argv[1:] or steps):
+
+    steps = {
+        "methods": method_tiles,
+        "correspond": correspondence,
+        "visualize": visualize_row,
+        "vjepa": vjepa_frames,
+        "compare": compare_backbones,
+    }
+    for name in sys.argv[1:] or steps:
         steps[name]()
     print("done")

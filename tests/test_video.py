@@ -1,4 +1,4 @@
-"""Video: temporal reshape (synthetic) + non-temporal per-frame filmstrip/GIF (CPU, no downloads)."""
+"""Video: temporal reshape (synthetic) + per-frame filmstrip/GIF (CPU, no downloads)."""
 
 from pathlib import Path
 
@@ -32,11 +32,19 @@ def _frames(d: Path, n=5):
 def test_video_non_temporal_filmstrip_and_gif(tmp_path):
     d = _frames(tmp_path / "frames", n=6)
     out = tmp_path / "strip.png"
-    res = ll.video(MODEL, d, layers=[2, -1], n_frames=4, img_size=224, pretrained=False,
-                   out=out, return_data=True)
-    assert Path(res["path"]).exists()                 # filmstrip
-    assert Path(res["gif"]).exists()                  # auto GIF next to it
-    assert res["frames_rgb"].shape[:2] == (2, 4)      # [layers, frames, H, W, 3]
+    res = ll.video(
+        MODEL,
+        d,
+        layers=[2, -1],
+        n_frames=4,
+        img_size=224,
+        pretrained=False,
+        out=out,
+        return_data=True,
+    )
+    assert Path(res["path"]).exists()  # filmstrip
+    assert Path(res["gif"]).exists()  # auto GIF next to it
+    assert res["frames_rgb"].shape[:2] == (2, 4)  # [layers, frames, H, W, 3]
 
 
 def test_video_missing_frames_errors(tmp_path):

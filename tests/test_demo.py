@@ -17,20 +17,40 @@ APP_PATH = Path(__file__).resolve().parents[1] / "demo" / "app.py"
 # Ground-truth transformer depth (number of blocks) per registry model: ViT-S/B = 12, ViT-L = 24.
 # Independent of _depth_for's name heuristic, so it catches a misclassification or a new model.
 EXPECTED_DEPTH = {
-    "dinov3_vitl16": 24, "dinov3_vitb16": 12, "dinov3_vits16": 12,
-    "dinov2_vitl14": 24, "dinov2_vitb14": 12, "dinov2_vits14": 12,
-    "dinov2_reg_vitl14": 24, "dinov2_reg_vitb14": 12, "dinov2_reg_vits14": 12,
-    "dino_vitb16": 12, "dino_vits16": 12,
-    "mae_vitl16": 24, "mae_vitb16": 12,
-    "supervised_vitl16": 24, "supervised_vitb16": 12,
-    "deit3_small": 12, "deit3_base": 12, "deit3_large": 24,
-    "clip_large_openai": 24, "clip_large_laion": 24, "clip_base_laion": 12,
-    "siglip_vitl16": 24, "siglip_vitb16": 12,
-    "perception_encoder_vitl14": 24, "perception_encoder_vitb16": 12,
+    "dinov3_vitl16": 24,
+    "dinov3_vitb16": 12,
+    "dinov3_vits16": 12,
+    "dinov2_vitl14": 24,
+    "dinov2_vitb14": 12,
+    "dinov2_vits14": 12,
+    "dinov2_reg_vitl14": 24,
+    "dinov2_reg_vitb14": 12,
+    "dinov2_reg_vits14": 12,
+    "dino_vitb16": 12,
+    "dino_vits16": 12,
+    "mae_vitl16": 24,
+    "mae_vitb16": 12,
+    "supervised_vitl16": 24,
+    "supervised_vitb16": 12,
+    "deit3_small": 12,
+    "deit3_base": 12,
+    "deit3_large": 24,
+    "clip_large_openai": 24,
+    "clip_large_laion": 24,
+    "clip_base_laion": 12,
+    "siglip_vitl16": 24,
+    "siglip_vitb16": 12,
+    "perception_encoder_vitl14": 24,
+    "perception_encoder_vitb16": 12,
     "perception_encoder_vits16": 12,
-    "vjepa2_vitl16": 24, "vjepa2_1_vitb16": 12, "vjepa2_1_vitl16": 24,
-    "eva02_small_patch14": 12, "eva02_base_patch14": 12, "eva02_large_patch14": 24,
-    "samvit_base": 12, "beit_base_patch16": 12,
+    "vjepa2_vitl16": 24,
+    "vjepa2_1_vitb16": 12,
+    "vjepa2_1_vitl16": 24,
+    "eva02_small_patch14": 12,
+    "eva02_base_patch14": 12,
+    "eva02_large_patch14": 24,
+    "samvit_base": 12,
+    "beit_base_patch16": 12,
 }
 
 
@@ -67,8 +87,8 @@ def test_research_only_models_stay_out_of_demo(app):
 
 
 def test_clamp_layer_stays_in_range(app):
-    assert app._clamp_layer("dinov2_vits14", 99) == 11   # 12-block model -> max index 11
-    assert app._clamp_layer("dinov2_vitl14", 99) == 23   # 24-block model -> max index 23
+    assert app._clamp_layer("dinov2_vits14", 99) == 11  # 12-block model -> max index 11
+    assert app._clamp_layer("dinov2_vitl14", 99) == 23  # 24-block model -> max index 23
     assert app._clamp_layer("dinov2_vits14", -5) == 0
 
 

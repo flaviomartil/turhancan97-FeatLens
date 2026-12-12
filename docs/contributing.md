@@ -31,6 +31,8 @@ pip install pytest mkdocs-material mkdocstrings[python]
 
 ## Before you push
 
+- Lint and format with [ruff](https://docs.astral.sh/ruff/): `ruff check --fix . && ruff format .`,
+  or `pip install pre-commit && pre-commit install` to run it on every commit. CI checks both.
 - Run the test suite: `pytest -q`.
 - For documentation changes, build the site strictly: `mkdocs build --strict`.
 - New behavior should come with a test; a new model should be verified to **load and forward**

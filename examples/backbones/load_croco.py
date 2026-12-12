@@ -15,9 +15,8 @@ slower pure-PyTorch version, which is fine for visualization.
 from __future__ import annotations
 
 import torch
-from torch import nn
-
 from common import cli, download, norm2_hook, require_repo
+from torch import nn
 
 from featlens.adapters import external_adapter
 
@@ -48,18 +47,29 @@ def load(img_size: int = 224, version: str = "v1", repo_dir: str | None = None):
 
         # Official checkpoint that stores its constructor kwargs next to the weights, hence
         # weights_only=False (only load checkpoints you trust this way).
-        ckpt = torch.load(download(url, url.rsplit("/", 1)[-1]), map_location="cpu", weights_only=False)
+        ckpt = torch.load(
+            download(url, url.rsplit("/", 1)[-1]), map_location="cpu", weights_only=False
+        )
         model = CroCoNet(img_size=img_size, **ckpt.get("croco_kwargs", {}))
         model.load_state_dict(ckpt["model"], strict=True)
         return _Encoder(model.eval())
 
     name = "croco_b16" if version == "v1" else "crocov2_b16"
-    lm = external_adapter.load(repo_dir, build, hook_target=norm2_hook("enc_blocks"), num_blocks=12,
-                               patch_size=16, name=name)
+    lm = external_adapter.load(
+        repo_dir,
+        build,
+        hook_target=norm2_hook("enc_blocks"),
+        num_blocks=12,
+        patch_size=16,
+        name=name,
+    )
     assert len(lm.model.enc_blocks) == lm.num_blocks, "unexpected CroCo encoder depth"
     return lm
 
 
 if __name__ == "__main__":
-    cli(load, "Feature maps from the CroCo / CroCo v2 ViT-B/16 encoder.",
-        extra_args=lambda p: p.add_argument("--version", choices=["v1", "v2"], default="v1"))
+    cli(
+        load,
+        "Feature maps from the CroCo / CroCo v2 ViT-B/16 encoder.",
+        extra_args=lambda p: p.add_argument("--version", choices=["v1", "v2"], default="v1"),
+    )

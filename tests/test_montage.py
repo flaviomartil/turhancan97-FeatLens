@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 import featlens as ll
@@ -26,12 +25,19 @@ def test_batch_montage_writes_sheet(tmp_path):
 
 
 def test_return_features_shape_and_optional():
-    res = ll.grid([MODEL], "examples/images/cat.jpg", layers=[2, -1], pretrained=False,
-                  return_data=True, include_features=True)
-    feats = res["features"]                      # [R, B, L, D, h, w]
-    assert feats.shape[0] == 1 and feats.shape[2] == 2   # 1 model, 2 layers
-    assert feats.shape[-2:] == (14, 14)          # 224 / 16
+    res = ll.grid(
+        [MODEL],
+        "examples/images/cat.jpg",
+        layers=[2, -1],
+        pretrained=False,
+        return_data=True,
+        include_features=True,
+    )
+    feats = res["features"]  # [R, B, L, D, h, w]
+    assert feats.shape[0] == 1 and feats.shape[2] == 2  # 1 model, 2 layers
+    assert feats.shape[-2:] == (14, 14)  # 224 / 16
 
-    res2 = ll.grid([MODEL], "examples/images/cat.jpg", layers=[-1], pretrained=False,
-                   return_data=True)
-    assert "features" not in res2               # off by default
+    res2 = ll.grid(
+        [MODEL], "examples/images/cat.jpg", layers=[-1], pretrained=False, return_data=True
+    )
+    assert "features" not in res2  # off by default

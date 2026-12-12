@@ -43,6 +43,9 @@ Install PyTorch for your platform first (https://pytorch.org).
 
 ## Before you push
 
+- **Style:** the code is linted and formatted with [ruff](https://docs.astral.sh/ruff/) (configured in
+  `pyproject.toml`, checked in CI). Run `ruff check --fix . && ruff format .`, or install the hook
+  once with `pip install pre-commit && pre-commit install` so it runs on every commit.
 - **Tests:** `pytest -q` (the suite uses small models with `pretrained=False`, so it runs on CPU
   without network).
 - **Docs:** for documentation changes, build the site strictly — `mkdocs build --strict`.

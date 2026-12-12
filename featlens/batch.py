@@ -8,19 +8,19 @@ list of paths. The opt-in feature cache (``cache=True``) still applies, so re-ru
 from __future__ import annotations
 
 import glob as _glob
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
 
 from .grid import FeatureGrid
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 # Image extensions we expand a directory / glob to (case-insensitive).
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")
 _GLOB_CHARS = ("*", "?", "[")
 
 
-def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
+def _expand_images(images: PathLike | Sequence[PathLike]) -> list[Path]:
     """Resolve a directory / glob / file / list into a flat list of image paths.
 
     - a **directory** -> its image files, sorted by name;
@@ -29,7 +29,7 @@ def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
     - a **list/tuple** -> each entry expanded and concatenated (so a list of dirs works).
     """
     if isinstance(images, (list, tuple)):
-        out: List[Path] = []
+        out: list[Path] = []
         for item in images:
             out.extend(_expand_images(item))
         return out
@@ -40,26 +40,25 @@ def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
 
     p = Path(images)
     if p.is_dir():
-        return sorted(q for q in p.iterdir()
-                      if q.is_file() and q.suffix.lower() in IMAGE_EXTS)
+        return sorted(q for q in p.iterdir() if q.is_file() and q.suffix.lower() in IMAGE_EXTS)
     return [p]
 
 
 def batch(
     models,
-    images: Union[PathLike, Sequence[PathLike]],
+    images: PathLike | Sequence[PathLike],
     out_dir: PathLike,
     *,
     mode: str = "grid",
-    layers: Optional[Sequence[int]] = None,
+    layers: Sequence[int] | None = None,
     layer: int = -1,
     out_suffix: str = "",
     overlay: bool = False,
     overlay_alpha: float = 0.45,
     figscale: float = 2.6,
-    montage: Optional[PathLike] = None,
+    montage: PathLike | None = None,
     **kwargs,
-) -> List[str]:
+) -> list[str]:
     """Render one figure per image into ``out_dir`` and return the written paths.
 
     ``models``/``images`` mirror :func:`featlens.grid`; ``images`` may be a directory, a glob, a
@@ -71,8 +70,10 @@ def batch(
     The grid is built once, so model weights load a single time and are reused across every image.
     """
     if mode not in ("grid", "visualize", "compare"):
-        raise ValueError("batch mode must be 'grid', 'visualize', or 'compare' "
-                         "(correspond needs two images and isn't a per-image-folder op).")
+        raise ValueError(
+            "batch mode must be 'grid', 'visualize', or 'compare' "
+            "(correspond needs two images and isn't a per-image-folder op)."
+        )
 
     paths = _expand_images(images)
     if not paths:
@@ -92,7 +93,7 @@ def batch(
     out_root = Path(out_dir)
     out_root.mkdir(parents=True, exist_ok=True)
 
-    written: List[str] = []
+    written: list[str] = []
     seen: set = set()
     n = len(paths)
     for i, img in enumerate(paths, start=1):
@@ -104,8 +105,13 @@ def batch(
             j += 1
         seen.add(name)
         out_path = out_root / f"{name}.png"
-        grid.render([img], out_path=out_path, overlay=overlay,
-                    overlay_alpha=overlay_alpha, figscale=figscale)
+        grid.render(
+            [img],
+            out_path=out_path,
+            overlay=overlay,
+            overlay_alpha=overlay_alpha,
+            figscale=figscale,
+        )
         written.append(str(out_path))
         print(f"[{i}/{n}] wrote {out_path}")
 
@@ -121,6 +127,7 @@ def _make_montage(image_paths: Sequence[str], titles: Sequence[str], out: PathLi
     import math
 
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from PIL import Image

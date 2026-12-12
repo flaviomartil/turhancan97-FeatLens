@@ -56,6 +56,7 @@ def _pipe():
     global _pipeline
     if _pipeline is None:
         from kokoro import KPipeline
+
         _pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
     return _pipeline
 
@@ -81,12 +82,12 @@ def synthesize(text: str, voice: str = VOICE):
 
 
 def _merge_display_phrases(words):
-    """Merge spelled-out number phrases into single display tokens ("seven hundred ..." -> "768")."""
+    """Merge spelled-out number phrases into one display token ("seven hundred ..." -> "768")."""
     out, i = [], 0
     phrases = sorted(((p.split(" "), d) for p, d in DISPLAY.items()), key=lambda x: -len(x[0]))
     while i < len(words):
         for parts, disp in phrases:
-            seg = words[i:i + len(parts)]
+            seg = words[i : i + len(parts)]
             if len(seg) == len(parts) and [w[0].lower() for w in seg] == parts:
                 out.append([disp, seg[-1][1], seg[0][2], seg[-1][3]])
                 i += len(parts)
@@ -103,7 +104,7 @@ def caption_chunks(words, duration):
     groups, cur = [], []
     for w in words:
         if not cur and groups and re.fullmatch(r"[.,:;!?]", w[0]):
-            groups[-1].append(w)    # keep punctuation with the phrase it ends
+            groups[-1].append(w)  # keep punctuation with the phrase it ends
             continue
         cur.append(w)
         text = "".join(x[0] + x[1] for x in cur).strip()
@@ -147,4 +148,5 @@ class NarratedScene(Scene):
             self.captions += [(start + s, start + e, txt) for s, e, txt in chunks]
             CAPTION_LOG.mkdir(parents=True, exist_ok=True)
             (CAPTION_LOG / f"{type(self).__name__}.json").write_text(
-                json.dumps(self.captions, indent=1))
+                json.dumps(self.captions, indent=1)
+            )

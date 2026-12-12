@@ -9,7 +9,6 @@ Adapted from ``FrozenBackbone``.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict
 
 import torch
 import torch.nn as nn
@@ -37,8 +36,8 @@ def _is_state_dict(payload) -> bool:
     )
 
 
-def _clean_state_dict(state_dict: Dict[str, object]) -> Dict[str, torch.Tensor]:
-    cleaned: Dict[str, torch.Tensor] = {}
+def _clean_state_dict(state_dict: dict[str, object]) -> dict[str, torch.Tensor]:
+    cleaned: dict[str, torch.Tensor] = {}
     prefixes = ("module.", "backbone.", "encoder.", "target_encoder.", "ema_encoder.")
     for key, val in state_dict.items():
         if not isinstance(val, (torch.Tensor, nn.Parameter)):
@@ -49,13 +48,13 @@ def _clean_state_dict(state_dict: Dict[str, object]) -> Dict[str, torch.Tensor]:
             changed = False
             for p in prefixes:
                 if new_key.startswith(p):
-                    new_key = new_key[len(p):]
+                    new_key = new_key[len(p) :]
                     changed = True
         cleaned[new_key] = val.detach().cpu()
     return cleaned
 
 
-def _extract_encoder_state(payload) -> Dict[str, torch.Tensor]:
+def _extract_encoder_state(payload) -> dict[str, torch.Tensor]:
     if _is_state_dict(payload):
         cleaned = _clean_state_dict(payload)
         if cleaned:
@@ -93,8 +92,12 @@ def load(
     hub_repo = f"facebookresearch/vjepa2:{(hub_ref or 'main').strip()}"
     try:
         loaded = torch.hub.load(
-            hub_repo, entrypoint, pretrained=False,
-            patch_size=patch_size, num_frames=num_frames, tubelet_size=tubelet_size,
+            hub_repo,
+            entrypoint,
+            pretrained=False,
+            patch_size=patch_size,
+            num_frames=num_frames,
+            tubelet_size=tubelet_size,
         )
     except Exception as exc:
         raise RuntimeError(

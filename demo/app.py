@@ -44,8 +44,7 @@ def _ex(name: str) -> str:
 
 EXAMPLE_IMAGES = [_ex(n) for n in ("cat.jpg", "coffee.jpg", "astronaut.jpg")]
 # Correspondence works on two *different* views of the same thing: a dog pair and a cat pair.
-CORRESPOND_PAIRS = [[_ex("dog1.jpg"), _ex("dog2.jpg")],
-                    [_ex("cat1.jpg"), _ex("cat2.jpg")]]
+CORRESPOND_PAIRS = [[_ex("dog1.jpg"), _ex("dog2.jpg")], [_ex("cat1.jpg"), _ex("cat2.jpg")]]
 
 
 def _depth_for(model: str) -> int:
@@ -99,12 +98,19 @@ def render_view(image, model, layer, method, k, seed):
     layer = _clamp_layer(model, layer)
     try:
         ll.visualize(
-            model, image, layers=[int(layer)], out=out,
-            method=method, k=int(k), seed=tuple(seed),
-            img_size=224, cache=True, device=None,
+            model,
+            image,
+            layers=[int(layer)],
+            out=out,
+            method=method,
+            k=int(k),
+            seed=tuple(seed),
+            img_size=224,
+            cache=True,
+            device=None,
         )
     except Exception as e:  # e.g. layer index out of range for a 12-block ViT-S/B
-        raise gr.Error(f"{type(e).__name__}: {e}")
+        raise gr.Error(f"{type(e).__name__}: {e}") from e
     return out
 
 
@@ -136,11 +142,17 @@ def render_correspond(image_a, image_b, model, layer, seed, topk):
     layer = _clamp_layer(model, layer)
     try:
         ll.correspond(
-            model, image_a, image_b, layer=int(layer),
-            seed=tuple(seed), topk=int(topk), img_size=224, out=out,
+            model,
+            image_a,
+            image_b,
+            layer=int(layer),
+            seed=tuple(seed),
+            topk=int(topk),
+            img_size=224,
+            out=out,
         )
     except Exception as e:
-        raise gr.Error(f"{type(e).__name__}: {e}")
+        raise gr.Error(f"{type(e).__name__}: {e}") from e
     return out
 
 
@@ -164,11 +176,13 @@ with gr.Blocks(title="FeatLens") as demo:
                 img = gr.Image(label="Image", type="filepath")
                 model = gr.Dropdown(MODELS, value=DEFAULT_MODEL, label="Model")
                 method = gr.Radio(METHODS, value="pca", label="Method")
-                layer = gr.Slider(0, _depth_for(DEFAULT_MODEL) - 1, value=11, step=1,
-                                  label="Layer (block index)")
+                layer = gr.Slider(
+                    0, _depth_for(DEFAULT_MODEL) - 1, value=11, step=1, label="Layer (block index)"
+                )
                 k = gr.Slider(2, 16, value=6, step=1, label="clusters (k)", visible=False)
-                seed_hint = gr.Markdown("👆 *Click the image to set the seed patch.*",
-                                        visible=False)
+                seed_hint = gr.Markdown(
+                    "👆 *Click the image to set the seed patch.*", visible=False
+                )
                 seed_readout = gr.Markdown(_seed_caption((0.5, 0.5)), visible=False)
                 go = gr.Button("Render", variant="primary")
             out = gr.Image(label="Feature map")
@@ -220,6 +234,7 @@ demo.queue(max_size=24)
 
 if __name__ == "__main__":
     import os
+
     # HF Spaces serves the app on 0.0.0.0:7860; bind explicitly so launch() never
     # falls back to wanting a share link. Locally this is reachable at localhost:7860.
     demo.launch(

@@ -1,9 +1,10 @@
 """MaskFeat (Wei et al., 2022): feature maps from the OpenMMLab MaskFeat ViT-B/16.
 
-MaskFeat's released weights come from OpenMMLab (mmselfsup), which normally needs ``mmcls``/``mmcv``.
-The backbone is a standard ViT-B/16, so this loader renames the OpenMMLab keys to timm's and loads them
-into FeatLens's own timm ViT-B/16, with no OpenMMLab install. A strict key check guarantees that every
-encoder weight is mapped. Inputs use ImageNet mean/std.
+MaskFeat's released weights come from OpenMMLab (mmselfsup), which normally needs
+``mmcls``/``mmcv``. The backbone is a standard ViT-B/16, so this loader renames the OpenMMLab
+keys to timm's and loads them into FeatLens's own timm ViT-B/16, with no OpenMMLab install.
+A strict key check guarantees that every encoder weight is mapped. Inputs use ImageNet
+mean/std.
 
     python examples/backbones/load_maskfeat.py --image my.jpg
 """
@@ -15,14 +16,15 @@ import re
 import types
 
 import torch
-
 from common import IMAGENET_MEAN, IMAGENET_STD, check_state_dict, cli, download, resample_pos_embed
 
 from featlens.adapters import timm_adapter
 
-CHECKPOINT = ("https://download.openmmlab.com/mmselfsup/1.x/maskfeat/"
-              "maskfeat_vit-base-p16_8xb256-amp-coslr-300e_in1k/"
-              "maskfeat_vit-base-p16_8xb256-amp-coslr-300e_in1k_20221101-6dfc8bf3.pth")
+CHECKPOINT = (
+    "https://download.openmmlab.com/mmselfsup/1.x/maskfeat/"
+    "maskfeat_vit-base-p16_8xb256-amp-coslr-300e_in1k/"
+    "maskfeat_vit-base-p16_8xb256-amp-coslr-300e_in1k_20221101-6dfc8bf3.pth"
+)
 
 # OpenMMLab ViT key -> timm ViT key.
 RENAMES = [
@@ -41,7 +43,7 @@ def to_timm(state: dict) -> dict:
     for key, value in state.items():
         if not key.startswith("backbone.") or key == "backbone.mask_token":
             continue  # target generator / neck / mask token are pretraining-only
-        key = key[len("backbone."):]
+        key = key[len("backbone.") :]
         for pattern, repl in RENAMES:
             key = re.sub(pattern, repl, key)
         out[key] = value
@@ -70,10 +72,14 @@ _PICKLE = types.SimpleNamespace(Unpickler=_Unpickler, load=pickle.load, __name__
 
 
 def load(img_size: int = 224):
-    # OpenMMLab checkpoints also pickle mmengine metadata objects, hence weights_only=False with an
-    # unpickler that replaces those classes by placeholders (only load checkpoints you trust this way).
-    ckpt = torch.load(download(CHECKPOINT, "maskfeat_vitb16.pth"), map_location="cpu",
-                      weights_only=False, pickle_module=_PICKLE)
+    # OpenMMLab checkpoints also pickle mmengine metadata objects, hence weights_only=False with
+    # an unpickler that replaces those classes by placeholders. Only load trusted checkpoints so.
+    ckpt = torch.load(
+        download(CHECKPOINT, "maskfeat_vitb16.pth"),
+        map_location="cpu",
+        weights_only=False,
+        pickle_module=_PICKLE,
+    )
     state = to_timm(ckpt["state_dict"])
 
     lm = timm_adapter.load("vit_base_patch16_224", img_size=img_size, pretrained=False)

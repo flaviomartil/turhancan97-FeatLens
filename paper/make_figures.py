@@ -34,8 +34,9 @@ def framed(img, side, frame=2):
     return tile
 
 
-def add_input(figure, source, out, tile_top, tile_side, title_rows, gap, center_y=None,
-              sample="layer 2"):
+def add_input(
+    figure, source, out, tile_top, tile_side, title_rows, gap, center_y=None, sample="layer 2"
+):
     fig = Image.open(ROOT / figure).convert("RGB")
     W, H = fig.size
     margin = 20
@@ -47,19 +48,37 @@ def add_input(figure, source, out, tile_top, tile_side, title_rows, gap, center_
     title_bottom = t1 if center_y is None else top - (tile_top - t1)
     f = font_for_height(t1 - t0, sample)
     # Baseline of the existing titles sits above their descender ("y" in "layer"); match it.
-    descent = f.getbbox(sample)[3] - f.getbbox("layer")[3] + (f.getbbox("ly")[3] - f.getbbox("l")[3])
-    ImageDraw.Draw(canvas).text((margin + tile_side / 2, title_bottom - descent), "input",
-                                font=f, fill="black", anchor="ms")
+    descent = (
+        f.getbbox(sample)[3] - f.getbbox("layer")[3] + (f.getbbox("ly")[3] - f.getbbox("l")[3])
+    )
+    ImageDraw.Draw(canvas).text(
+        (margin + tile_side / 2, title_bottom - descent), "input", font=f, fill="black", anchor="ms"
+    )
     canvas.save(ROOT / out, optimize=True)
     print(f"wrote {out} {canvas.size}")
 
 
 if __name__ == "__main__":
     # Figure 1: one row of 446 px tiles (frames at y=58..503), titles at y=20..48.
-    add_input("examples/feat_peacock.png", "examples/images/peacock.jpg",
-              "paper/feat_peacock.png", tile_top=58, tile_side=446, title_rows=(20, 48), gap=40)
+    add_input(
+        "examples/feat_peacock.png",
+        "examples/images/peacock.jpg",
+        "paper/feat_peacock.png",
+        tile_top=58,
+        tile_side=446,
+        title_rows=(20, 48),
+        gap=40,
+    )
     # Figure 2: 2 x 3 grid of 567 px tiles (rows y=48..615 and 657..1225), titles at y=16..36.
     # The input is centred vertically beside the grid.
-    add_input("examples/compare_b16_market.png", "examples/images/market.jpg",
-              "paper/compare_b16_market.png", tile_top=48, tile_side=567, title_rows=(16, 36),
-              gap=25, center_y=(48 + 1225) // 2, sample="DINOv3")
+    add_input(
+        "examples/compare_b16_market.png",
+        "examples/images/market.jpg",
+        "paper/compare_b16_market.png",
+        tile_top=48,
+        tile_side=567,
+        title_rows=(16, 36),
+        gap=25,
+        center_y=(48 + 1225) // 2,
+        sample="DINOv3",
+    )

@@ -1,5 +1,6 @@
 """Lightweight smoke tests (CPU, random weights — no downloads)."""
 
+import pytest
 import torch
 
 from featlens import FeatureExtractor, FeatureGrid
@@ -39,6 +40,7 @@ def test_custom_escape_hatch_callable():
 
 def test_resize_modes_yield_square():
     from PIL import Image
+
     from featlens.preprocess import build_transform
 
     img = Image.new("RGB", (640, 360))  # non-square
@@ -54,25 +56,25 @@ def test_img_size_changes_grid():
 
 
 def test_grid_render(tmp_path):
-    out = FeatureGrid(["vit_tiny_patch16_224"], layers=[1, -1], pretrained=False).render(
+    FeatureGrid(["vit_tiny_patch16_224"], layers=[1, -1], pretrained=False).render(
         "examples/images/cat.jpg", out_path=tmp_path / "g.png"
     )
     assert (tmp_path / "g.png").exists()
 
 
-import pytest
-
-
-@pytest.mark.parametrize("name,size", [
-    ("eva02_small_patch14", 224),   # EVA-02 architecture
-    ("samvit_base", 224),           # SAM ViT-det
-    ("beit_base_patch16", 224),     # BEiT
-    ("dinov2_reg_vits14", 224),     # DINOv2 with registers
-    ("dinov2_reg_vitb14", 224),
-    ("clip_base_laion", 224),       # CLIP ViT-B/16
-])
+@pytest.mark.parametrize(
+    "name,size",
+    [
+        ("eva02_small_patch14", 224),  # EVA-02 architecture
+        ("samvit_base", 224),  # SAM ViT-det
+        ("beit_base_patch16", 224),  # BEiT
+        ("dinov2_reg_vits14", 224),  # DINOv2 with registers
+        ("dinov2_reg_vitb14", 224),
+        ("clip_base_laion", 224),  # CLIP ViT-B/16
+    ],
+)
 def test_new_registry_models_load_and_forward(name, size):
-    # New v0.3 registry entries resolve through the timm ViT hook path (random weights, no download).
+    # Newer registry entries resolve through the timm ViT hook path (random weights, no download).
     ex = FeatureExtractor(name, layers=[-1], img_size=size, pretrained=False)
     out = ex(torch.randn(1, 3, size, size))
     assert out.dim() == 5 and out.shape[0] == 1  # [B, L, D, h, w]

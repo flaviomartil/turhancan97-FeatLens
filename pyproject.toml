@@ -51,3 +51,21 @@ Documentation = "https://turhancan97.github.io/FeatLens/"
 
 [tool.setuptools.packages.find]
 include = ["featlens*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Docs examples are written for reading (one call per line with trailing comments); leave them be.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes, import sorting, pyupgrade, bugbear.
+select = ["E", "F", "I", "UP", "B"]
+# zip(strict=...) changes behavior (raises on length mismatch); adopt it case by case, not blanket.
+ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Manim scenes use its standard `from manim import *` idiom; scripts set sys.path before imports.
+"video/*.py" = ["F403", "F405", "E402"]
+# Example scripts put their loader folder on sys.path before importing from it.
+"examples/**/*.py" = ["E402"]

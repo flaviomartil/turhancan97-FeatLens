@@ -41,6 +41,7 @@ def test_batch_writes_one_figure_per_image(tmp_path):
 def test_batch_loads_model_once(tmp_path, monkeypatch):
     d = _make_images(tmp_path / "imgs", ["a.png", "b.png", "c.png"])
     import sys
+
     batch_mod = sys.modules["featlens.batch"]  # the exported `batch` fn shadows the attribute
 
     calls = {"n": 0}
@@ -57,8 +58,9 @@ def test_batch_loads_model_once(tmp_path, monkeypatch):
 
 def test_batch_compare_mode(tmp_path):
     d = _make_images(tmp_path / "imgs", ["a.png", "b.png"])
-    written = ll.batch(["vit_tiny_patch16_224"], d, tmp_path / "out",
-                       mode="compare", layer=-1, pretrained=False)
+    written = ll.batch(
+        ["vit_tiny_patch16_224"], d, tmp_path / "out", mode="compare", layer=-1, pretrained=False
+    )
     assert len(written) == 2 and all(Path(p).exists() for p in written)
 
 

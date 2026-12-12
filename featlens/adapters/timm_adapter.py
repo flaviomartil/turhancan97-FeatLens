@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import torch.nn as nn
 
-from .base import LoadedModel, infer_patch_size, real_index
 from ..preprocess import IMAGENET_MEAN, IMAGENET_STD
+from .base import LoadedModel, infer_patch_size, real_index
 
 
 def load(identifier: str, img_size: int = 224, pretrained: bool = True) -> LoadedModel:
@@ -18,7 +18,7 @@ def load(identifier: str, img_size: int = 224, pretrained: bool = True) -> Loade
         import timm
     except ImportError as exc:
         raise ImportError(
-            "The timm backend requires timm. Install it with `pip install \"featlens[timm]\"`."
+            'The timm backend requires timm. Install it with `pip install "featlens[timm]"`.'
         ) from exc
 
     try:
@@ -35,7 +35,7 @@ def load(identifier: str, img_size: int = 224, pretrained: bool = True) -> Loade
             "Use the custom backend with an explicit hook target for this model."
         )
     num_blocks = len(blocks)
-    embed_dim = int(getattr(model, "embed_dim", getattr(model, "num_features")))
+    embed_dim = int(getattr(model, "embed_dim", model.num_features))
     patch_size = infer_patch_size(model)
     if patch_size is None:
         raise ValueError(f"Could not infer patch size for timm model '{identifier}'.")

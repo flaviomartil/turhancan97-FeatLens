@@ -11,8 +11,8 @@ three modes:
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Callable, Optional, Sequence
 
 import torch.nn as nn
 
@@ -27,9 +27,9 @@ class LoadedModel:
     std: Sequence[float]
     mode: str  # "hook" | "hidden_states" | "callable"
     # mode="hook": maps (model, block_index) -> the submodule to hook.
-    hook_module_fn: Optional[Callable[[nn.Module, int], nn.Module]] = None
+    hook_module_fn: Callable[[nn.Module, int], nn.Module] | None = None
     # mode="callable": feature_fn(model, images) -> [B, N, D] or [B, D, h, w].
-    feature_fn: Optional[Callable] = None
+    feature_fn: Callable | None = None
     # mode="hidden_states": +1 offset so block index i -> hidden_states[i+1] (skip embeddings).
     hidden_states_offset: int = 1
     uses_temporal: bool = False  # V-JEPA 2.1 expects a time axis
@@ -37,7 +37,7 @@ class LoadedModel:
     extra: dict = field(default_factory=dict)
 
 
-def infer_patch_size(model: nn.Module) -> Optional[int]:
+def infer_patch_size(model: nn.Module) -> int | None:
     """Infer a square ViT patch size from a model's patch_embed, if present."""
     patch_embed = getattr(model, "patch_embed", None)
     if patch_embed is None:
