@@ -8,6 +8,7 @@ so colors are comparable when scrubbing a model's layers).
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -75,11 +76,19 @@ class FeatureGrid:
         self.colormap = colormap
         self._cache = FeatureCache(cache_dir) if cache else None
         self.n_extractions = 0  # model forward passes actually run (for cache tests)
-        self._models = [self._make_entry(m) for m in models]
+        entries = []
+        for model in models:
+            name, ex = self._make_entry(model)
+            label = name if isinstance(model, tuple) else self._short_label(name)
+            entries.append((label, name, ex))
+
+        # Fall back to the original spec when shortening hides a distinguishing tag or path.
+        counts = Counter(label for label, _, _ in entries)
+        self._models = [(name if counts[label] > 1 else label, ex) for label, name, ex in entries]
 
     def _make_entry(self, m: ModelSpec) -> tuple[str, FeatureExtractor]:
         if isinstance(m, FeatureExtractor):
-            return self._short_label(m.name), m
+            return m.name, m
         if isinstance(m, tuple):
             label, spec = m
             ex = FeatureExtractor(
@@ -89,7 +98,7 @@ class FeatureGrid:
                 pretrained=self.pretrained,
                 resize_mode=self.resize_mode,
             )
-            return self._short_label(label), ex
+            return label, ex
         # Use the original (usually short) spec as the row label, not the resolved timm id.
         ex = FeatureExtractor(
             m,
@@ -98,7 +107,7 @@ class FeatureGrid:
             pretrained=self.pretrained,
             resize_mode=self.resize_mode,
         )
-        return self._short_label(m), ex
+        return m, ex
 
     @staticmethod
     def _short_label(name: str, maxlen: int = 22) -> str:
