@@ -1,0 +1,22 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ruff:
+    name: ruff (lint + format)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # Keep this version in step with `rev` in .pre-commit-config.yaml.
+      - run: pip install ruff==0.17.7
+      - name: Lint
+        run: ruff check --output-format=github .
+      - name: Format
+        run: ruff format --check --diff .
