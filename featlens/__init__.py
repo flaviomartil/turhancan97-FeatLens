@@ -76,6 +76,13 @@ def visualize(model, images, layers=None, out=None, **kwargs):
 
 
 def compare(models, images, layer: int = -1, out=None, **kwargs):
-    """Many models at a single layer (per-tile PCA basis)."""
+    """Many models at a single layer (per-tile PCA basis).
+
+    Pass ``basis="shared_per_layer"`` to fit one PCA basis on all models' patches, so the same
+    color means the same feature direction in every tile. Use it for models that share a feature
+    space, such as a fine-tuned model next to its pretrained base, or checkpoints of one training
+    run. Independently trained models have unrelated feature dimensions, so a shared basis says
+    little about them.
+    """
     ctor_kw, render_kw = _split_kwargs(kwargs)
     return FeatureGrid(models, layers=[layer], **ctor_kw).render(images, out_path=out, **render_kw)

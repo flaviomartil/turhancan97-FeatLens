@@ -87,9 +87,10 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--basis",
-        choices=["per_tile", "shared_per_model"],
+        choices=["per_tile", "shared_per_model", "shared_per_layer"],
         default=None,
-        help="PCA basis policy (defaults: grid/compare=per_tile, visualize=shared_per_model).",
+        help="PCA basis policy (defaults: grid/compare=per_tile, visualize=shared_per_model; "
+        "shared_per_layer = one basis per layer shared by all models of the same width).",
     )
     p.add_argument(
         "--overlay", action="store_true", help="Blend feature map onto the source image."

@@ -1,9 +1,13 @@
 """FeatureGrid: render a model × layer matrix of PCA feature-map tiles.
 
 Rows are models, columns are layers. "One model, scrub layers" is a single row;
-"many models, fixed layer" is a single column. The PCA **basis policy** differs by axis:
-``per_tile`` (default; required across models) vs ``shared_per_model`` (one basis per row,
-so colors are comparable when scrubbing a model's layers).
+"many models, fixed layer" is a single column. The PCA **basis policy** sets which tiles share
+one color basis, i.e. where colors are comparable:
+
+- ``per_tile`` (default): every tile gets its own basis;
+- ``shared_per_model``: one basis per row, so colors are comparable when scrubbing a model's layers;
+- ``shared_per_layer``: one basis per column, shared by all models, so colors are comparable across
+  models at the same layer. All models must have the same feature dimension.
 """
 
 from __future__ import annotations
@@ -36,6 +40,9 @@ def _maybe_stack(grid):
     return grid
 
 
+BASES = ("per_tile", "shared_per_model", "shared_per_layer")
+
+
 class FeatureGrid:
     def __init__(
         self,
@@ -56,8 +63,8 @@ class FeatureGrid:
         cache: bool = False,
         cache_dir: str | None = None,
     ):
-        if basis not in ("per_tile", "shared_per_model"):
-            raise ValueError("basis must be 'per_tile' or 'shared_per_model'.")
+        if basis not in BASES:
+            raise ValueError(f"basis must be one of {BASES} (got {basis!r}).")
         if method not in methods.METHODS:
             raise ValueError(f"method must be one of {methods.METHODS}.")
         self.layers = list(layers) if layers is not None else [-1]
@@ -144,6 +151,22 @@ class FeatureGrid:
                 results[i] = out[j]
                 self._cache.put(keys[i], out[j])
         return torch.stack(results, dim=0)  # [B, L, D, h, w]
+
+    def _shared_per_layer_stats(self, all_feats, n_cols):
+        """One robust PCA basis per layer column, fitted on every model's patches at that layer."""
+        dims = {label: int(f.shape[2]) for (label, _), f in zip(self._models, all_feats)}
+        if len(set(dims.values())) > 1:
+            raise ValueError(
+                "basis='shared_per_layer' needs models with the same feature dimension, since a "
+                f"shared basis lives in one feature space; got {dims}. Use 'per_tile' instead."
+            )
+        stats = []
+        for c in range(n_cols):
+            patches = torch.cat([rearrange(f[:, c], "n d h w -> (n h w) d") for f in all_feats])
+            stats.append(
+                fit_pca_stats(patches, self.outlier_threshold, self.remove_first_component)
+            )
+        return stats
 
     def _layer_map(self, feats: torch.Tensor, li: int) -> torch.Tensor:
         """feats: [B, L, D, h, w] -> tall feature map [(B h'), w', D] after interpolation."""
@@ -234,8 +257,13 @@ class FeatureGrid:
         scalars: list[list[np.ndarray | None]] = [[None] * n_cols for _ in range(n_rows)]
         feature_stacks: list[np.ndarray] = []
 
+        all_feats = [self._features_for_model(ex, pils, img_bytes) for _, ex in self._models]
+        column_stats = None
+        if self.method == "pca" and self.basis == "shared_per_layer":
+            column_stats = self._shared_per_layer_stats(all_feats, n_cols)
+
         for r, (_label, ex) in enumerate(self._models):
-            feats = self._features_for_model(ex, pils, img_bytes)  # [B, L, D, h, w]
+            feats = all_feats[r]  # [B, L, D, h, w]
             if include_features:
                 feature_stacks.append(feats.cpu().numpy())
             shared = None
@@ -248,7 +276,7 @@ class FeatureGrid:
                     fmap = self._layer_map(feats, c)  # [(B h'), w', D]
                     rgb = get_pca_map(
                         fmap,
-                        pca_stats=shared,
+                        pca_stats=column_stats[c] if column_stats is not None else shared,
                         outlier_threshold=self.outlier_threshold,
                         remove_first_component=self.remove_first_component,
                     )
