@@ -40,7 +40,21 @@ clip = ["open_clip_torch>=2.20"]
 all = ["timm>=0.9", "transformers>=4.30", "open_clip_torch>=2.20", "imageio>=2.30", "imageio-ffmpeg>=0.4"]
 demo = ["gradio>=4.0"]
 video = ["imageio>=2.30", "imageio-ffmpeg>=0.4"]
-docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.24"]
+# Pinned exact: this extra is the single source for the docs build (CI in
+# .github/workflows/docs.yml and local builds both install ".[docs]"), so an
+# upstream release cannot break `mkdocs build --strict` unannounced. Bump
+# these deliberately and re-run the strict build. pymdown-extensions is
+# listed explicitly even though mkdocs-material pulls it in: an incompatible
+# newer release broke the build locally (#35), and 12.x breaks mkdocstrings
+# 0.30.1 (Highlight API). These are the newest pins that still install on
+# Python 3.10 (the project's minimum): mkdocs-material 9.8+, mkdocstrings
+# 1.0+ and pymdown-extensions 13+ all require >=3.11.
+docs = [
+    "mkdocs==1.6.1",
+    "mkdocs-material==9.7.7",
+    "mkdocstrings[python]==0.30.1",
+    "pymdown-extensions==10.21.3",
+]
 
 [project.scripts]
 featlens = "featlens.cli:main"
