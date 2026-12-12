@@ -13,6 +13,13 @@ All notable changes to **FeatLens** are documented here. The format is based on
   [@cloudgpuapp](https://github.com/cloudgpuapp); closes
   [#21](https://github.com/turhancan97/FeatLens/issues/21)).
 
+### Changed
+- The codebase is linted and formatted with [ruff](https://docs.astral.sh/ruff/) (configured in
+  `pyproject.toml`), checked by a new **Lint** CI workflow and an optional pre-commit hook. The
+  one-off formatting commit is listed in `.git-blame-ignore-revs`
+  ([#40](https://github.com/turhancan97/FeatLens/pull/40); closes
+  [#22](https://github.com/turhancan97/FeatLens/issues/22)).
+
 ## [0.4.0] - 2026-11-27
 
 ### Added
