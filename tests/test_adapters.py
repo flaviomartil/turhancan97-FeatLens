@@ -49,8 +49,12 @@ def _check_hook_layers(loaded):
 def test_hf_adapter_reads_local_vit_hidden_states(tmp_path):
     transformers = pytest.importorskip("transformers")
     config = transformers.ViTConfig(
-        image_size=16, patch_size=8, hidden_size=8, num_hidden_layers=2,
-        num_attention_heads=2, intermediate_size=16,
+        image_size=16,
+        patch_size=8,
+        hidden_size=8,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        intermediate_size=16,
     )
     transformers.ViTModel(config).save_pretrained(tmp_path)
     transformers.ViTImageProcessor(size={"height": 16, "width": 16}).save_pretrained(tmp_path)
@@ -82,7 +86,11 @@ def test_torchhub_adapter_loads_encoder_and_hooks_requested_blocks(monkeypatch):
     monkeypatch.setattr(torch.hub, "load", load_architecture)
     monkeypatch.setattr(torch.hub, "load_state_dict_from_url", unexpected_download)
     loaded = torchhub_adapter.load(
-        "vjepa2_vitl16", img_size=16, pretrained=False, hub_ref="fixture", patch_size=8,
+        "vjepa2_vitl16",
+        img_size=16,
+        pretrained=False,
+        hub_ref="fixture",
+        patch_size=8,
     )
 
     _check_hook_layers(loaded)
@@ -92,7 +100,8 @@ def test_external_adapter_imports_local_builder_and_hooks_requested_blocks(tmp_p
     monkeypatch.setattr(sys, "path", sys.path.copy())
     module_name = "featlens_test_external_fixture"
     (tmp_path / f"{module_name}.py").write_text(
-        "def build(encoder):\n    return encoder()\n", encoding="utf-8",
+        "def build(encoder):\n    return encoder()\n",
+        encoding="utf-8",
     )
 
     def builder():

@@ -159,7 +159,9 @@ class FeatureExtractor(nn.Module):
                 raise RuntimeError(f"No hooked feature captured for layer {idx}.")
             st = tokens_to_spatiotemporal(self._features[idx], B, n_temporal, h_feat, w_feat, idx)
             maps.append(st)  # [T', B, D, h, w]
-        return torch.stack(maps, dim=1).permute(2, 1, 0, 3, 4, 5).contiguous()  # [B, L, T', D, h, w]
+        return (
+            torch.stack(maps, dim=1).permute(2, 1, 0, 3, 4, 5).contiguous()
+        )  # [B, L, T', D, h, w]
 
     def _extract_via_hooks(self, images, h_feat, w_feat) -> List[torch.Tensor]:
         self._features.clear()

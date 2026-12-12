@@ -33,6 +33,7 @@ def _get_cmap(name: str):
         return matplotlib.colormaps[name]
     except (AttributeError, KeyError):
         import matplotlib.cm as cm
+
         return cm.get_cmap(name)
 
 
@@ -55,8 +56,12 @@ def colorize(
         raise ValueError(f"colorize expects [h, w, D] (got shape {tuple(fmap.shape)}).")
 
     if method == "pca":
-        return get_pca_map(fmap, pca_stats=pca_stats, outlier_threshold=outlier_threshold,
-                           remove_first_component=remove_first_component)
+        return get_pca_map(
+            fmap,
+            pca_stats=pca_stats,
+            outlier_threshold=outlier_threshold,
+            remove_first_component=remove_first_component,
+        )
     if method == "cosine":
         sim = cosine_similarity_map(fmap, seed if seed is not None else (0.5, 0.5))
         rgb = apply_colormap((sim + 1.0) / 2.0, colormap)
@@ -75,8 +80,9 @@ def colorize(
     raise ValueError(f"Unknown method '{method}'. Choose from {METHODS}.")
 
 
-def method_scalar(fmap: torch.Tensor, method: str, *,
-                  seed: Optional[Sequence[float]] = None) -> Optional[np.ndarray]:
+def method_scalar(
+    fmap: torch.Tensor, method: str, *, seed: Optional[Sequence[float]] = None
+) -> Optional[np.ndarray]:
     """The scalar field underlying a method (``[h, w]``), or ``None`` if it has none.
 
     ``cosine`` → similarity to the seed in ``[-1, 1]``; ``saliency`` → normalized magnitude in
@@ -156,8 +162,9 @@ def labels_to_rgb(labels: np.ndarray, k: int, colormap: str = "tab20") -> np.nda
 
 
 # ---- foreground mask ------------------------------------------------------
-def foreground_mask(fmap: torch.Tensor, outlier_threshold: float = 2.0,
-                    threshold: float = 0.2) -> np.ndarray:
+def foreground_mask(
+    fmap: torch.Tensor, outlier_threshold: float = 2.0, threshold: float = 0.2
+) -> np.ndarray:
     """Binary fg/bg mask from the first robust-PCA component (fg=white, bg=black).
 
     Reuses the exact first-component thresholding from :func:`pca.get_robust_pca`
@@ -213,22 +220,29 @@ def scalar_colorbar(fig, axes, colormap="turbo", *, vmin, vmax, label, ticks=Non
 
     sm = ScalarMappable(norm=Normalize(vmin=vmin, vmax=vmax), cmap=_get_cmap(colormap))
     sm.set_array([])
-    cbar = fig.colorbar(sm, ax=axes, fraction=0.025, pad=0.02,
-                        ticks=ticks if ticks is not None else [vmin, (vmin + vmax) / 2, vmax])
+    cbar = fig.colorbar(
+        sm,
+        ax=axes,
+        fraction=0.025,
+        pad=0.02,
+        ticks=ticks if ticks is not None else [vmin, (vmin + vmax) / 2, vmax],
+    )
     cbar.set_label(label, fontsize=10)
     return cbar
 
 
 def cosine_colorbar(fig, axes, colormap: str = "turbo"):
     """Shared [-1, 1] colorbar for ``cosine`` heatmaps."""
-    return scalar_colorbar(fig, axes, colormap, vmin=-1.0, vmax=1.0,
-                           label="cosine similarity", ticks=[-1.0, 0.0, 1.0])
+    return scalar_colorbar(
+        fig, axes, colormap, vmin=-1.0, vmax=1.0, label="cosine similarity", ticks=[-1.0, 0.0, 1.0]
+    )
 
 
 def saliency_colorbar(fig, axes, colormap: str = "turbo"):
     """Shared [0, 1] colorbar for ``saliency`` (normalized activation magnitude)."""
-    return scalar_colorbar(fig, axes, colormap, vmin=0.0, vmax=1.0,
-                           label="activation (norm.)", ticks=[0.0, 0.5, 1.0])
+    return scalar_colorbar(
+        fig, axes, colormap, vmin=0.0, vmax=1.0, label="activation (norm.)", ticks=[0.0, 0.5, 1.0]
+    )
 
 
 def kmeans_legend(fig, k: int, colormap: str = "tab20"):
@@ -241,7 +255,15 @@ def kmeans_legend(fig, k: int, colormap: str = "tab20"):
 
     cmap = _get_cmap(colormap)
     k = max(1, int(k))
-    handles = [Patch(facecolor=cmap((i % cmap.N) / max(cmap.N - 1, 1)), label=f"cluster {i}")
-               for i in range(k)]
-    return fig.legend(handles=handles, loc="lower center", ncol=min(k, 8),
-                      fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    handles = [
+        Patch(facecolor=cmap((i % cmap.N) / max(cmap.N - 1, 1)), label=f"cluster {i}")
+        for i in range(k)
+    ]
+    return fig.legend(
+        handles=handles,
+        loc="lower center",
+        ncol=min(k, 8),
+        fontsize=9,
+        frameon=False,
+        bbox_to_anchor=(0.5, -0.02),
+    )

@@ -5,6 +5,7 @@ Uses the logo unchanged (scaled only), the project palette, and real FeatLens ti
 video/assets/ (DINOv2 ViT-B/14 on cat_hires.jpg). Upload the result in the repository
 settings: General -> Social preview.
 """
+
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1280, 640
@@ -36,10 +37,12 @@ d.text((236, 190), "See what any vision model encodes.", font=reg(27), fill=MUTE
 assert d.textlength("See what any vision model encodes.", font=reg(27)) + 236 < 750
 
 # --- three "any" lines with palette dots -------------------------------------------------
-lines = [(BLUE, "any model", "DINO · CLIP · SigLIP · MAE · V-JEPA · CNNs"),
-         (ORANGE, "any source", "timm · Hugging Face · torch.hub · your own"),
-         (GREEN, "any layer", "early blocks to the last, side by side"),
-         (PURPLE, "five views", "PCA · cosine · k-means · foreground · saliency")]
+lines = [
+    (BLUE, "any model", "DINO · CLIP · SigLIP · MAE · V-JEPA · CNNs"),
+    (ORANGE, "any source", "timm · Hugging Face · torch.hub · your own"),
+    (GREEN, "any layer", "early blocks to the last, side by side"),
+    (PURPLE, "five views", "PCA · cosine · k-means · foreground · saliency"),
+]
 y = 268
 for color, head, rest in lines:
     d.ellipse([70, y + 9, 88, y + 27], fill=color)
@@ -50,14 +53,18 @@ for color, head, rest in lines:
 # --- pip install pill ----------------------------------------------------------------------
 pill = "pip install featlens"
 tw = d.textlength(pill, font=mono(24))
-d.rounded_rectangle([66, 560, 66 + tw + 40, 606], radius=23, fill=(236, 246, 244), outline=TEAL, width=2)
+d.rounded_rectangle(
+    [66, 560, 66 + tw + 40, 606], radius=23, fill=(236, 246, 244), outline=TEAL, width=2
+)
 d.text((86, 569), pill, font=mono(24), fill=TEAL)
 
 # --- real FeatLens output: cat + DINOv2 layers 5 / 8 / 11 -------------------------------------
-tiles = [("video/assets/correspond/photo.png", "input", MUTED),
-         ("video/assets/visualize/layer_5.png", "layer 5", PURPLE),
-         ("video/assets/visualize/layer_8.png", "layer 8", PURPLE),
-         ("video/assets/visualize/layer_11.png", "layer 11", PURPLE)]
+tiles = [
+    ("video/assets/correspond/photo.png", "input", MUTED),
+    ("video/assets/visualize/layer_5.png", "layer 5", PURPLE),
+    ("video/assets/visualize/layer_8.png", "layer 8", PURPLE),
+    ("video/assets/visualize/layer_11.png", "layer 11", PURPLE),
+]
 S, GAP, Y0 = 212, 22, 58
 X0 = W - 64 - (2 * S + GAP)
 for k, (path, lab, col) in enumerate(tiles):
@@ -69,7 +76,13 @@ for k, (path, lab, col) in enumerate(tiles):
     img.paste(t, (x, yy), mask)
     d.rounded_rectangle([x, yy, x + S - 1, yy + S - 1], radius=18, outline=(225, 226, 230), width=2)
     d.text((x + S / 2, yy + S + 17), lab, font=bold(20) if k else reg(20), fill=col, anchor="mm")
-d.text((X0 + S + GAP / 2, 604), "DINOv2 ViT-B/14 · robust PCA → RGB", font=reg(18), fill=MUTED, anchor="mm")
+d.text(
+    (X0 + S + GAP / 2, 604),
+    "DINOv2 ViT-B/14 · robust PCA → RGB",
+    font=reg(18),
+    fill=MUTED,
+    anchor="mm",
+)
 
 img.save("assets/social_preview.png", optimize=True)
 print("saved", img.size)

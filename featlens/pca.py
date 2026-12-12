@@ -16,8 +16,9 @@ import torch
 PcaStats = Tuple[torch.Tensor, torch.Tensor, torch.Tensor]  # (reduction_mat, rgb_min, rgb_max)
 
 
-def get_robust_pca(features: torch.Tensor, m: float = 2.0,
-                   remove_first_component: bool = False) -> PcaStats:
+def get_robust_pca(
+    features: torch.Tensor, m: float = 2.0, remove_first_component: bool = False
+) -> PcaStats:
     """Fit a robust 3-component PCA basis on ``[N, C]`` features."""
     assert features.dim() == 2, "features should be (N, C)"
     reduction_mat = torch.pca_lowrank(features, q=3, niter=20)[2]
@@ -48,15 +49,23 @@ def get_robust_pca(features: torch.Tensor, m: float = 2.0,
     return reduction_mat, rgb_min.to(reduction_mat), rgb_max.to(reduction_mat)
 
 
-def fit_pca_stats(feature_map: torch.Tensor, outlier_threshold: float = 2.0,
-                  remove_first_component: bool = False) -> PcaStats:
+def fit_pca_stats(
+    feature_map: torch.Tensor, outlier_threshold: float = 2.0, remove_first_component: bool = False
+) -> PcaStats:
     """Fit PCA stats on a feature map ``[..., C]`` (any leading dims)."""
-    return get_robust_pca(feature_map.reshape(-1, feature_map.shape[-1]),
-                          m=outlier_threshold, remove_first_component=remove_first_component)
+    return get_robust_pca(
+        feature_map.reshape(-1, feature_map.shape[-1]),
+        m=outlier_threshold,
+        remove_first_component=remove_first_component,
+    )
 
 
-def get_pca_map(feature_map: torch.Tensor, pca_stats: Optional[PcaStats] = None,
-                outlier_threshold: float = 2.0, remove_first_component: bool = False):
+def get_pca_map(
+    feature_map: torch.Tensor,
+    pca_stats: Optional[PcaStats] = None,
+    outlier_threshold: float = 2.0,
+    remove_first_component: bool = False,
+):
     """Convert a feature map ``[h, w, C]`` (or ``[1, h, w, C]``) to an ``[h, w, 3]`` RGB array.
 
     Pass ``pca_stats`` (from ``fit_pca_stats``) to reuse a shared basis; otherwise it is fit

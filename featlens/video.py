@@ -54,6 +54,7 @@ def _load_frames(src, n_frames):
         return _sample(frames, n_frames)
 
     from .batch import _expand_images
+
     paths = _sample(_expand_images(src), n_frames)
     if not paths:
         raise FileNotFoundError(f"No frames found for {src!r}.")
@@ -103,8 +104,13 @@ def video(
     ``share_pca=False`` for an independent per-frame basis. Returns the filmstrip path (or, with
     ``return_data=True``, a dict including ``frames_rgb``).
     """
-    ex = FeatureExtractor(model, layers=list(layers) if layers else [-1], img_size=img_size,
-                          pretrained=pretrained, resize_mode=resize_mode)
+    ex = FeatureExtractor(
+        model,
+        layers=list(layers) if layers else [-1],
+        img_size=img_size,
+        pretrained=pretrained,
+        resize_mode=resize_mode,
+    )
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     ex.model.to(dev)
 
@@ -129,8 +135,11 @@ def video(
     for l in range(n_layers):
         fmaps = [get_fmap(l, t).cpu() for t in range(n_steps)]
         # Shared PCA basis across the row's frames keeps colors comparable over time.
-        pca_stats = (fit_pca_stats(torch.stack(fmaps, dim=0))
-                     if method == "pca" and share_pca and n_steps > 1 else None)
+        pca_stats = (
+            fit_pca_stats(torch.stack(fmaps, dim=0))
+            if method == "pca" and share_pca and n_steps > 1
+            else None
+        )
         for t in range(n_steps):
             rgb = _colorize(fmaps[t], method, seed, k, colormap, pca_stats=pca_stats)
             tiles[l][t] = np.clip(_interp_rgb(rgb, interpolation_size, method), 0, 1)
@@ -142,12 +151,17 @@ def video(
 
     if not return_data:
         return out_path or gif_path
-    return {"frames_rgb": np.array(tiles), "layers": list(ex.layers),
-            "path": out_path, "gif": gif_path}
+    return {
+        "frames_rgb": np.array(tiles),
+        "layers": list(ex.layers),
+        "path": out_path,
+        "gif": gif_path,
+    }
 
 
 def _filmstrip(tiles, layer_labels, n_steps, out):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -156,7 +170,9 @@ def _filmstrip(tiles, layer_labels, n_steps, out):
     for r in range(n_rows):
         for c in range(n_steps):
             ax = axes[r][c]
-            ax.imshow(tiles[r][c]); ax.set_xticks([]); ax.set_yticks([])
+            ax.imshow(tiles[r][c])
+            ax.set_xticks([])
+            ax.set_yticks([])
             if r == 0:
                 ax.set_title(f"frame {c}", fontsize=10)
             if c == 0:
@@ -174,5 +190,7 @@ def _gif(frame_tiles, out, fps):
     imgs = [Image.fromarray((np.clip(t, 0, 1) * 255).astype(np.uint8)) for t in frame_tiles]
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     duration = max(1, int(1000 / max(1, fps)))
-    imgs[0].save(out, save_all=True, append_images=imgs[1:], duration=duration, loop=0, optimize=True)
+    imgs[0].save(
+        out, save_all=True, append_images=imgs[1:], duration=duration, loop=0, optimize=True
+    )
     return str(out)

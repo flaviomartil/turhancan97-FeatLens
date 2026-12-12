@@ -26,14 +26,14 @@ IMAGE = ROOT.parent / "examples" / "images" / "cat_hires.jpg"
 
 def main():
     ex = FeatureExtractor("dino_vitb16", layers=[-1], img_size=224)
-    x = ex.load_images([IMAGE])                       # [1, 3, 224, 224]
+    x = ex.load_images([IMAGE])  # [1, 3, 224, 224]
     with torch.no_grad():
-        fmap = ex(x)[0, 0]                            # [D, 14, 14]
+        fmap = ex(x)[0, 0]  # [D, 14, 14]
     d, h, w = fmap.shape
     feats = fmap.permute(1, 2, 0).reshape(h * w, d).float()
 
     reduction, rgb_min, rgb_max = get_robust_pca(feats)
-    coords = feats @ reduction                        # [196, 3]
+    coords = feats @ reduction  # [196, 3]
 
     robust = ((coords - rgb_min) / (rgb_max - rgb_min + 1e-8)).clamp(0, 1)
     cmin, cmax = coords.min(0).values, coords.max(0).values
@@ -44,9 +44,16 @@ def main():
 
     out = ROOT / "assets" / "cat_dino.npz"
     out.parent.mkdir(exist_ok=True)
-    np.savez(out, image=image, coords=coords.numpy(), rgb_min=rgb_min.numpy(),
-             rgb_max=rgb_max.numpy(), rgb_robust=robust.reshape(h, w, 3).numpy(),
-             rgb_naive=naive.reshape(h, w, 3).numpy(), outlier=outlier.numpy())
+    np.savez(
+        out,
+        image=image,
+        coords=coords.numpy(),
+        rgb_min=rgb_min.numpy(),
+        rgb_max=rgb_max.numpy(),
+        rgb_robust=robust.reshape(h, w, 3).numpy(),
+        rgb_naive=naive.reshape(h, w, 3).numpy(),
+        outlier=outlier.numpy(),
+    )
     Image.fromarray(image).save(ROOT / "assets" / "cat_224.png")
     print(f"wrote {out}: D={d}, grid={h}x{w}, outliers={int(outlier.sum())}/{h * w}")
 

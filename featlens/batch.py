@@ -40,8 +40,7 @@ def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
 
     p = Path(images)
     if p.is_dir():
-        return sorted(q for q in p.iterdir()
-                      if q.is_file() and q.suffix.lower() in IMAGE_EXTS)
+        return sorted(q for q in p.iterdir() if q.is_file() and q.suffix.lower() in IMAGE_EXTS)
     return [p]
 
 
@@ -71,8 +70,10 @@ def batch(
     The grid is built once, so model weights load a single time and are reused across every image.
     """
     if mode not in ("grid", "visualize", "compare"):
-        raise ValueError("batch mode must be 'grid', 'visualize', or 'compare' "
-                         "(correspond needs two images and isn't a per-image-folder op).")
+        raise ValueError(
+            "batch mode must be 'grid', 'visualize', or 'compare' "
+            "(correspond needs two images and isn't a per-image-folder op)."
+        )
 
     paths = _expand_images(images)
     if not paths:
@@ -104,8 +105,13 @@ def batch(
             j += 1
         seen.add(name)
         out_path = out_root / f"{name}.png"
-        grid.render([img], out_path=out_path, overlay=overlay,
-                    overlay_alpha=overlay_alpha, figscale=figscale)
+        grid.render(
+            [img],
+            out_path=out_path,
+            overlay=overlay,
+            overlay_alpha=overlay_alpha,
+            figscale=figscale,
+        )
         written.append(str(out_path))
         print(f"[{i}/{n}] wrote {out_path}")
 
@@ -121,6 +127,7 @@ def _make_montage(image_paths: Sequence[str], titles: Sequence[str], out: PathLi
     import math
 
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from PIL import Image

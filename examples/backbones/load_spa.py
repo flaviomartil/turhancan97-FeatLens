@@ -25,8 +25,11 @@ def load(img_size: int = 224, size: str = "b"):
     from safetensors.torch import load_file
 
     raw = load_file(hf_hub_download(repo_id="HaoyiZhu/SPA", filename=f"spa-{size}.safetensors"))
-    state = {k[len(PREFIX):]: v for k, v in raw.items()
-             if k.startswith(PREFIX) and not any(s in k for s in SKIP)}
+    state = {
+        k[len(PREFIX) :]: v
+        for k, v in raw.items()
+        if k.startswith(PREFIX) and not any(s in k for s in SKIP)
+    }
 
     arch = {"b": "vit_base_patch16_224", "l": "vit_large_patch16_224"}[size]
     lm = timm_adapter.load(arch, img_size=img_size, pretrained=False)
@@ -37,5 +40,8 @@ def load(img_size: int = 224, size: str = "b"):
 
 
 if __name__ == "__main__":
-    cli(load, "Feature maps from the SPA ViT image encoder.",
-        extra_args=lambda p: p.add_argument("--size", choices=["b", "l"], default="b"))
+    cli(
+        load,
+        "Feature maps from the SPA ViT image encoder.",
+        extra_args=lambda p: p.add_argument("--size", choices=["b", "l"], default="b"),
+    )

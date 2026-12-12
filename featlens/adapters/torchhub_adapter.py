@@ -49,7 +49,7 @@ def _clean_state_dict(state_dict: Dict[str, object]) -> Dict[str, torch.Tensor]:
             changed = False
             for p in prefixes:
                 if new_key.startswith(p):
-                    new_key = new_key[len(p):]
+                    new_key = new_key[len(p) :]
                     changed = True
         cleaned[new_key] = val.detach().cpu()
     return cleaned
@@ -93,8 +93,12 @@ def load(
     hub_repo = f"facebookresearch/vjepa2:{(hub_ref or 'main').strip()}"
     try:
         loaded = torch.hub.load(
-            hub_repo, entrypoint, pretrained=False,
-            patch_size=patch_size, num_frames=num_frames, tubelet_size=tubelet_size,
+            hub_repo,
+            entrypoint,
+            pretrained=False,
+            patch_size=patch_size,
+            num_frames=num_frames,
+            tubelet_size=tubelet_size,
         )
     except Exception as exc:
         raise RuntimeError(

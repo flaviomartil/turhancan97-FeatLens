@@ -82,20 +82,30 @@ class FeatureGrid:
             return self._short_label(m.name), m
         if isinstance(m, tuple):
             label, spec = m
-            ex = FeatureExtractor(spec, layers=self.layers, img_size=self.img_size,
-                                  pretrained=self.pretrained, resize_mode=self.resize_mode)
+            ex = FeatureExtractor(
+                spec,
+                layers=self.layers,
+                img_size=self.img_size,
+                pretrained=self.pretrained,
+                resize_mode=self.resize_mode,
+            )
             return self._short_label(label), ex
         # Use the original (usually short) spec as the row label, not the resolved timm id.
-        ex = FeatureExtractor(m, layers=self.layers, img_size=self.img_size,
-                              pretrained=self.pretrained, resize_mode=self.resize_mode)
+        ex = FeatureExtractor(
+            m,
+            layers=self.layers,
+            img_size=self.img_size,
+            pretrained=self.pretrained,
+            resize_mode=self.resize_mode,
+        )
         return self._short_label(m), ex
 
     @staticmethod
     def _short_label(name: str, maxlen: int = 22) -> str:
         name = str(name)
-        if ":" in name:            # drop a backend prefix like "hf:"
+        if ":" in name:  # drop a backend prefix like "hf:"
             name = name.split(":", 1)[1]
-        if "/" in name:            # keep the last path segment (HF ids, paths)
+        if "/" in name:  # keep the last path segment (HF ids, paths)
             name = name.split("/")[-1]
         name = name.split(".")[0]  # drop a timm pretrain tag (".dino", ".openai", ...)
         if len(name) > maxlen:
@@ -116,8 +126,10 @@ class FeatureGrid:
 
         # Cached path: resolve per image, batch only the misses through one forward.
         results: List[Optional[torch.Tensor]] = [None] * len(pils)
-        keys = [make_key(b, ex.name, self.img_size, self.resize_mode, ex.layers,
-                         self.pretrained) for b in img_bytes]
+        keys = [
+            make_key(b, ex.name, self.img_size, self.resize_mode, ex.layers, self.pretrained)
+            for b in img_bytes
+        ]
         misses = []
         for i, key in enumerate(keys):
             cached = self._cache.get(key)
@@ -137,8 +149,9 @@ class FeatureGrid:
         """feats: [B, L, D, h, w] -> tall feature map [(B h'), w', D] after interpolation."""
         fmap = feats[:, li]  # [B, D, h, w]
         if self.interp:
-            fmap = F.interpolate(fmap, size=(self.interp, self.interp), mode="bilinear",
-                                 align_corners=False)
+            fmap = F.interpolate(
+                fmap, size=(self.interp, self.interp), mode="bilinear", align_corners=False
+            )
         return rearrange(fmap, "n d h w -> (n h) w d")
 
     def _method_tile(self, feats: torch.Tensor, li: int) -> np.ndarray:
@@ -151,9 +164,14 @@ class FeatureGrid:
         rgbs = []
         for b in range(fmap.shape[0]):
             single = rearrange(fmap[b], "d h w -> h w d")  # [h, w, D] native grid
-            rgb = methods.colorize(single, self.method, seed=self.seed, k=self.k,
-                                   colormap=self.colormap,
-                                   outlier_threshold=self.outlier_threshold)
+            rgb = methods.colorize(
+                single,
+                self.method,
+                seed=self.seed,
+                k=self.k,
+                colormap=self.colormap,
+                outlier_threshold=self.outlier_threshold,
+            )
             rgbs.append(self._interp_rgb(rgb))
         return np.concatenate(rgbs, axis=0)  # vertical stack, matching the PCA layout
 
@@ -181,8 +199,9 @@ class FeatureGrid:
         if nearest:
             t = F.interpolate(t, size=(self.interp, self.interp), mode="nearest")
         else:
-            t = F.interpolate(t, size=(self.interp, self.interp), mode="bilinear",
-                              align_corners=False)
+            t = F.interpolate(
+                t, size=(self.interp, self.interp), mode="bilinear", align_corners=False
+            )
         return t[0].permute(1, 2, 0).numpy()
 
     @staticmethod
@@ -222,15 +241,17 @@ class FeatureGrid:
             shared = None
             if self.method == "pca" and self.basis == "shared_per_model":
                 allfeat = rearrange(feats, "n l d h w -> (n l h w) d")
-                shared = fit_pca_stats(allfeat, self.outlier_threshold,
-                                       self.remove_first_component)
+                shared = fit_pca_stats(allfeat, self.outlier_threshold, self.remove_first_component)
             src = self._overlay_source(ex, pils) if overlay else None
             for c in range(n_cols):
                 if self.method == "pca":
                     fmap = self._layer_map(feats, c)  # [(B h'), w', D]
-                    rgb = get_pca_map(fmap, pca_stats=shared,
-                                      outlier_threshold=self.outlier_threshold,
-                                      remove_first_component=self.remove_first_component)
+                    rgb = get_pca_map(
+                        fmap,
+                        pca_stats=shared,
+                        outlier_threshold=self.outlier_threshold,
+                        remove_first_component=self.remove_first_component,
+                    )
                 else:
                     rgb = self._method_tile(feats, c)  # native colorize + interpolate, B-stacked
                 if overlay and src is not None:
@@ -272,13 +293,15 @@ class FeatureGrid:
 
     def _compose(self, tiles, row_labels, col_labels, out_path, figscale):
         import matplotlib
+
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
         n_rows, n_cols = len(tiles), len(tiles[0])
         tile_h = tiles[0][0].shape[0] / tiles[0][0].shape[1]
         fig, axes = plt.subplots(
-            n_rows, n_cols,
+            n_rows,
+            n_cols,
             figsize=(figscale * n_cols, figscale * tile_h * n_rows),
             squeeze=False,
         )
@@ -286,7 +309,8 @@ class FeatureGrid:
             for c in range(n_cols):
                 ax = axes[r][c]
                 ax.imshow(tiles[r][c])
-                ax.set_xticks([]); ax.set_yticks([])
+                ax.set_xticks([])
+                ax.set_yticks([])
                 if r == 0:
                     ax.set_title(f"layer {col_labels[c]}", fontsize=11)
                 if c == 0:

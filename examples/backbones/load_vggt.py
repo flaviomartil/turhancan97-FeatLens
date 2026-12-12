@@ -46,8 +46,14 @@ def load(img_size: int = 224, repo_dir: str | None = None):
         model.load_state_dict(torch.load(download(CHECKPOINT, "vggt_1b.pt"), map_location="cpu"))
         return _PatchEncoder(model.eval())
 
-    lm = external_adapter.load(repo_dir, build, hook_target=norm2_hook("blocks"), num_blocks=24,
-                               patch_size=14, name="vggt_l14")
+    lm = external_adapter.load(
+        repo_dir,
+        build,
+        hook_target=norm2_hook("blocks"),
+        num_blocks=24,
+        patch_size=14,
+        name="vggt_l14",
+    )
     assert len(lm.model.blocks) == lm.num_blocks, "unexpected VGGT encoder depth"
     return lm
 

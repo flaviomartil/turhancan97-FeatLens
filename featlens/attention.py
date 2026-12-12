@@ -26,8 +26,11 @@ PathLike = Union[str, Path]
 
 def _rollout(attn_layers, head: str, discard_ratio: float) -> np.ndarray:
     """Compose per-layer attention ``[1, heads, N, N]`` into a single ``[N, N]`` rollout matrix."""
-    reduce = {"mean": lambda a: a.mean(0), "max": lambda a: a.max(0).values,
-              "min": lambda a: a.min(0).values}
+    reduce = {
+        "mean": lambda a: a.mean(0),
+        "max": lambda a: a.max(0).values,
+        "min": lambda a: a.min(0).values,
+    }
     if head not in reduce:
         raise ValueError(f"head must be one of {list(reduce)} (got {head!r}).")
     result = None
@@ -71,11 +74,17 @@ def attention(
     """
     from PIL import Image
 
-    ex = model if isinstance(model, FeatureExtractor) else FeatureExtractor(
-        model, layers=[layer], img_size=img_size, pretrained=pretrained, resize_mode=resize_mode)
+    ex = (
+        model
+        if isinstance(model, FeatureExtractor)
+        else FeatureExtractor(
+            model, layers=[layer], img_size=img_size, pretrained=pretrained, resize_mode=resize_mode
+        )
+    )
     if ex.lm.mode != "hook" or ex.lm.uses_temporal:
         raise NotImplementedError(
-            "attention rollout supports timm ViT (hook-mode, non-temporal) models only.")
+            "attention rollout supports timm ViT (hook-mode, non-temporal) models only."
+        )
     blocks = getattr(ex.model, "blocks", None)
     if blocks is None:
         raise NotImplementedError("attention rollout needs a model with `.blocks` (a ViT).")
@@ -89,6 +98,7 @@ def attention(
     def _mk(i):
         def hook(_m, inp, _out):
             captured[i] = inp[0].detach().cpu()
+
         return hook
 
     for i in range(real + 1):
@@ -98,7 +108,8 @@ def attention(
             for h in handles:
                 h.remove()
             raise NotImplementedError(
-                "attention rollout needs `blocks[i].attn.attn_drop` (standard timm ViT Attention).")
+                "attention rollout needs `blocks[i].attn.attn_drop` (standard timm ViT Attention)."
+            )
         if hasattr(attn_mod, "fused_attn"):
             saved[i] = attn_mod.fused_attn
             attn_mod.fused_attn = False
@@ -127,12 +138,17 @@ def attention(
     composed = _compose(ex, pil, heat, colormap, overlay, overlay_alpha, layer, out)
     if not return_data:
         return composed
-    return {"rollout": heat, "layer": layer,
-            "path": composed if out else None, "fig": None if out else composed}
+    return {
+        "rollout": heat,
+        "layer": layer,
+        "path": composed if out else None,
+        "fig": None if out else composed,
+    }
 
 
 def _compose(ex, pil, heat, colormap, overlay, overlay_alpha, layer, out):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -142,20 +158,36 @@ def _compose(ex, pil, heat, colormap, overlay, overlay_alpha, layer, out):
     src = src.permute(1, 2, 0).numpy()
 
     heat_rgb = methods.apply_colormap(heat, colormap)
-    heat_up = F.interpolate(
-        torch.from_numpy(np.ascontiguousarray(heat_rgb)).permute(2, 0, 1).unsqueeze(0).float(),
-        size=(size, size), mode="bilinear", align_corners=False)[0].permute(1, 2, 0).numpy()
+    heat_up = (
+        F.interpolate(
+            torch.from_numpy(np.ascontiguousarray(heat_rgb)).permute(2, 0, 1).unsqueeze(0).float(),
+            size=(size, size),
+            mode="bilinear",
+            align_corners=False,
+        )[0]
+        .permute(1, 2, 0)
+        .numpy()
+    )
     right = (1 - overlay_alpha) * src + overlay_alpha * heat_up if overlay else heat_up
 
     fig, axes = plt.subplots(1, 2, figsize=(8, 4))
-    axes[0].imshow(np.clip(src, 0, 1)); axes[0].set_title("source", fontsize=11)
-    axes[1].imshow(np.clip(right, 0, 1)); axes[1].set_title(f"attention rollout (→ layer {layer})",
-                                                            fontsize=11)
+    axes[0].imshow(np.clip(src, 0, 1))
+    axes[0].set_title("source", fontsize=11)
+    axes[1].imshow(np.clip(right, 0, 1))
+    axes[1].set_title(f"attention rollout (→ layer {layer})", fontsize=11)
     for ax in axes:
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
     fig.tight_layout()
-    methods.scalar_colorbar(fig, [axes[1]], colormap, vmin=0.0, vmax=1.0,
-                            label="attention (rollout)", ticks=[0.0, 0.5, 1.0])
+    methods.scalar_colorbar(
+        fig,
+        [axes[1]],
+        colormap,
+        vmin=0.0,
+        vmax=1.0,
+        label="attention (rollout)",
+        ticks=[0.0, 0.5, 1.0],
+    )
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out, dpi=200, bbox_inches="tight")

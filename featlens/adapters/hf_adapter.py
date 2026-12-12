@@ -16,8 +16,7 @@ def load(identifier: str, img_size: int = 224, pretrained: bool = True) -> Loade
         from transformers import AutoModel
     except ImportError as exc:
         raise ImportError(
-            "The hf backend requires transformers. Install it with "
-            "`pip install \"featlens[hf]\"`."
+            'The hf backend requires transformers. Install it with `pip install "featlens[hf]"`.'
         ) from exc
 
     model = AutoModel.from_pretrained(identifier)

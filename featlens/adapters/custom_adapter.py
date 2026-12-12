@@ -43,8 +43,15 @@ def load(
 
     if feature_fn is not None:
         return LoadedModel(
-            model=model, num_blocks=num_blocks or 1, embed_dim=0, patch_size=int(patch_size),
-            mean=mean, std=std, mode="callable", feature_fn=feature_fn, name=name,
+            model=model,
+            num_blocks=num_blocks or 1,
+            embed_dim=0,
+            patch_size=int(patch_size),
+            mean=mean,
+            std=std,
+            mode="callable",
+            feature_fn=feature_fn,
+            name=name,
         )
 
     if callable(hook_target):
@@ -62,6 +69,13 @@ def load(
             return getattr(m, hook_target)[real_index(idx, nblocks)]
 
     return LoadedModel(
-        model=model, num_blocks=nblocks or 1, embed_dim=0, patch_size=int(patch_size),
-        mean=mean, std=std, mode="hook", hook_module_fn=hook_fn, name=name,
+        model=model,
+        num_blocks=nblocks or 1,
+        embed_dim=0,
+        patch_size=int(patch_size),
+        mean=mean,
+        std=std,
+        mode="hook",
+        hook_module_fn=hook_fn,
+        name=name,
     )

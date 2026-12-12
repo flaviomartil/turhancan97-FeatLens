@@ -54,6 +54,12 @@ def load(
         raise TypeError(f"builder() must return an nn.Module, got {type(model).__name__}.")
 
     return custom_adapter.load(
-        model, patch_size=patch_size, hook_target=hook_target, feature_fn=feature_fn,
-        num_blocks=num_blocks, mean=mean, std=std, name=name,
+        model,
+        patch_size=patch_size,
+        hook_target=hook_target,
+        feature_fn=feature_fn,
+        num_blocks=num_blocks,
+        mean=mean,
+        std=std,
+        name=name,
     )

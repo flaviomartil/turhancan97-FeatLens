@@ -63,14 +63,17 @@ def test_grid_render(tmp_path):
 import pytest
 
 
-@pytest.mark.parametrize("name,size", [
-    ("eva02_small_patch14", 224),   # EVA-02 architecture
-    ("samvit_base", 224),           # SAM ViT-det
-    ("beit_base_patch16", 224),     # BEiT
-    ("dinov2_reg_vits14", 224),     # DINOv2 with registers
-    ("dinov2_reg_vitb14", 224),
-    ("clip_base_laion", 224),       # CLIP ViT-B/16
-])
+@pytest.mark.parametrize(
+    "name,size",
+    [
+        ("eva02_small_patch14", 224),  # EVA-02 architecture
+        ("samvit_base", 224),  # SAM ViT-det
+        ("beit_base_patch16", 224),  # BEiT
+        ("dinov2_reg_vits14", 224),  # DINOv2 with registers
+        ("dinov2_reg_vitb14", 224),
+        ("clip_base_laion", 224),  # CLIP ViT-B/16
+    ],
+)
 def test_new_registry_models_load_and_forward(name, size):
     # New v0.3 registry entries resolve through the timm ViT hook path (random weights, no download).
     ex = FeatureExtractor(name, layers=[-1], img_size=size, pretrained=False)

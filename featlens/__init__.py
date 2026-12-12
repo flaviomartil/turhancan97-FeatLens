@@ -28,8 +28,17 @@ from .video import video
 from .attention import attention
 
 __version__ = "0.4.0"
-__all__ = ["FeatureExtractor", "FeatureGrid", "grid", "visualize", "compare", "correspond",
-           "batch", "video", "attention"]
+__all__ = [
+    "FeatureExtractor",
+    "FeatureGrid",
+    "grid",
+    "visualize",
+    "compare",
+    "correspond",
+    "batch",
+    "video",
+    "attention",
+]
 
 
 _RENDER_KEYS = ("overlay", "overlay_alpha", "figscale", "return_data", "include_features")

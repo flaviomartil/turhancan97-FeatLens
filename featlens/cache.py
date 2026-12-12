@@ -18,7 +18,7 @@ from typing import Optional, Sequence
 import torch
 
 
-DEFAULT_MAX_BYTES = 2 * 1024 ** 3  # 2 GiB cap so the cache can't balloon after heavy use
+DEFAULT_MAX_BYTES = 2 * 1024**3  # 2 GiB cap so the cache can't balloon after heavy use
 
 
 def default_cache_dir() -> Path:

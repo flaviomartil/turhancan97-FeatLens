@@ -70,8 +70,13 @@ def correspond(
     from PIL import Image
 
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    ex = model if isinstance(model, FeatureExtractor) else FeatureExtractor(
-        model, layers=[layer], img_size=img_size, pretrained=pretrained, resize_mode=resize_mode)
+    ex = (
+        model
+        if isinstance(model, FeatureExtractor)
+        else FeatureExtractor(
+            model, layers=[layer], img_size=img_size, pretrained=pretrained, resize_mode=resize_mode
+        )
+    )
     ex.model.to(dev)
 
     pil_a = Image.open(img_a).convert("RGB")
@@ -88,8 +93,8 @@ def correspond(
     for sxy in seeds:
         r, c = seed_to_cell(sxy, h, w)
         sidx = r * w + c
-        sim = (flat_b @ flat_a[sidx:sidx + 1].T).reshape(h, w).numpy()  # [-1, 1]
-        order = np.argsort(sim.reshape(-1))[::-1][:max(1, topk)]
+        sim = (flat_b @ flat_a[sidx : sidx + 1].T).reshape(h, w).numpy()  # [-1, 1]
+        order = np.argsort(sim.reshape(-1))[::-1][: max(1, topk)]
         cells, flags = [], []
         for mi in order:
             nn_a = int((flat_a @ flat_b[int(mi)]).argmax())  # B->A nearest neighbour
@@ -109,15 +114,23 @@ def correspond(
     heat_up = _interp_rgb(heat, interpolation_size)
 
     composed = _compose_triple(
-        src_a, src_b, heat_up, [(g[0], g[1]) for g in groups], (h, w),
-        interpolation_size, arrows, out, colormap)
+        src_a,
+        src_b,
+        heat_up,
+        [(g[0], g[1]) for g in groups],
+        (h, w),
+        interpolation_size,
+        arrows,
+        out,
+        colormap,
+    )
     if not return_data:
         return composed
     return {
-        "similarity": sim_stack,                  # [S, h, w] in [-1, 1]
-        "seeds": seeds,                           # [(x, y), ...] normalized
-        "matches": [g[1] for g in groups],        # [[(row, col), ...], ...] per seed
-        "mutual": [g[2] for g in groups],         # [[bool, ...], ...] per seed
+        "similarity": sim_stack,  # [S, h, w] in [-1, 1]
+        "seeds": seeds,  # [(x, y), ...] normalized
+        "matches": [g[1] for g in groups],  # [[(row, col), ...], ...] per seed
+        "mutual": [g[2] for g in groups],  # [[bool, ...], ...] per seed
         "path": composed if out else None,
         "fig": None if out else composed,
     }
@@ -140,6 +153,7 @@ def _interp_rgb(rgb: np.ndarray, size: int) -> np.ndarray:
 
 def _compose_triple(src_a, src_b, heat_b, groups, grid_hw, size, arrows, out, colormap="turbo"):
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import matplotlib.patheffects as pe
@@ -154,15 +168,19 @@ def _compose_triple(src_a, src_b, heat_b, groups, grid_hw, size, arrows, out, co
         return (cell[1] + 0.5) / w * size, (cell[0] + 0.5) / h * size  # (x, y)
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 4))
-    axes[0].imshow(np.clip(src_a, 0, 1)); axes[0].set_title("source (seed)", fontsize=11)
-    axes[1].imshow(np.clip(src_b, 0, 1)); axes[1].set_title("target (matches)", fontsize=11)
-    axes[2].imshow(np.clip(heat_b, 0, 1)); axes[2].set_title("cosine similarity", fontsize=11)
+    axes[0].imshow(np.clip(src_a, 0, 1))
+    axes[0].set_title("source (seed)", fontsize=11)
+    axes[1].imshow(np.clip(src_b, 0, 1))
+    axes[1].set_title("target (matches)", fontsize=11)
+    axes[2].imshow(np.clip(heat_b, 0, 1))
+    axes[2].set_title("cosine similarity", fontsize=11)
 
     for gi, (seed_cell, match_cells) in enumerate(groups):
         sx, sy = to_px(seed_cell)
         star_c = "white" if single else palette(gi % 10)
-        axes[0].scatter([sx], [sy], s=180, marker="*", c=[star_c],
-                        edgecolors="black", linewidths=1.2)
+        axes[0].scatter(
+            [sx], [sy], s=180, marker="*", c=[star_c], edgecolors="black", linewidths=1.2
+        )
         for rank, cell in enumerate(match_cells):
             px, py = to_px(cell)
             color = palette(rank % 10) if single else palette(gi % 10)
@@ -171,21 +189,38 @@ def _compose_triple(src_a, src_b, heat_b, groups, grid_hw, size, arrows, out, co
             lw = 2.2 if best else 1.6
             # Same colored circle on both the target photo and the heatmap, so they correspond.
             for ax in (axes[1], axes[2]):
-                ax.scatter([px], [py], s=size_pt, marker="o", facecolors="none",
-                           edgecolors=[color], linewidths=lw, path_effects=outline)
+                ax.scatter(
+                    [px],
+                    [py],
+                    s=size_pt,
+                    marker="o",
+                    facecolors="none",
+                    edgecolors=[color],
+                    linewidths=lw,
+                    path_effects=outline,
+                )
             if arrows:
                 # Arrow from the seed (panel 0) to this match on the *original* target photo (panel 1).
                 con = ConnectionPatch(
-                    xyA=(sx, sy), coordsA=axes[0].transData,
-                    xyB=(px, py), coordsB=axes[1].transData,
-                    arrowstyle="-|>", color=color, linewidth=2.0 if best else 1.3,
-                    mutation_scale=16 if best else 11, alpha=1.0 if best else 0.8,
-                    shrinkA=6, shrinkB=6, zorder=5)
+                    xyA=(sx, sy),
+                    coordsA=axes[0].transData,
+                    xyB=(px, py),
+                    coordsB=axes[1].transData,
+                    arrowstyle="-|>",
+                    color=color,
+                    linewidth=2.0 if best else 1.3,
+                    mutation_scale=16 if best else 11,
+                    alpha=1.0 if best else 0.8,
+                    shrinkA=6,
+                    shrinkB=6,
+                    zorder=5,
+                )
                 con.set_path_effects(outline)
                 con.set_clip_on(False)
                 fig.add_artist(con)
     for ax in axes:
-        ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_yticks([])
     fig.tight_layout()
     methods.cosine_colorbar(fig, [axes[2]], colormap)  # scale for the similarity panel
     if out:

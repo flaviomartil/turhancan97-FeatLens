@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,7 +36,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "backbones"))
 import load_croco, load_maskfeat, load_spa, load_vggt  # noqa: E402
 
-SCENES = {"bridge": HERE / "images" / "sparrta_bridge.jpg", "city": HERE / "images" / "sparrta_city.jpg"}
+SCENES = {
+    "bridge": HERE / "images" / "sparrta_bridge.jpg",
+    "city": HERE / "images" / "sparrta_city.jpg",
+}
 
 # (title, how to load) in the order of SpaRRTa's results tables.
 BACKBONES = [
@@ -60,7 +64,9 @@ def pca_maps(spec, img_size: int, device: str) -> dict:
     model = spec if isinstance(spec, str) else spec(img_size)
     ex = FeatureExtractor(model, layers=[-1], img_size=img_size).to(device)
     with torch.no_grad():
-        feats = ex(ex.load_images(list(SCENES.values())).to(device))[:, 0].float().cpu()  # [S, D, h, w]
+        feats = (
+            ex(ex.load_images(list(SCENES.values())).to(device))[:, 0].float().cpu()
+        )  # [S, D, h, w]
     maps = rearrange(feats, "s d h w -> s h w d")
     stats = fit_pca_stats(maps)  # one basis over both scenes
     out = {name: get_pca_map(maps[i], pca_stats=stats) for i, name in enumerate(SCENES)}

@@ -65,8 +65,9 @@ class _ResizeLongestPad:
         return TF.pad(img, [pad_l, pad_t, pad_r, pad_b], fill=self.fill)
 
 
-def build_transform(img_size: int, mean: Sequence[float], std: Sequence[float],
-                    resize_mode: str = "squash"):
+def build_transform(
+    img_size: int, mean: Sequence[float], std: Sequence[float], resize_mode: str = "squash"
+):
     """Build a preprocessing transform.
 
     ``resize_mode``:
