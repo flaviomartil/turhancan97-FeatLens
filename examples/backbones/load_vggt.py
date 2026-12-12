@@ -15,9 +15,8 @@ The 1B checkpoint (~5 GB) downloads once into $FEATLENS_CACHE.
 from __future__ import annotations
 
 import torch
-from torch import nn
-
 from common import cli, download, norm2_hook, require_repo
+from torch import nn
 
 from featlens.adapters import external_adapter
 

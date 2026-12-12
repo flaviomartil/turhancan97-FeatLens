@@ -8,7 +8,7 @@ Quick start::
     import featlens as ll
     ll.grid(["dino_vitb16", "clip_large_openai"], "img.jpg", layers=[2, 5, 8, 11], out="grid.png")
     ll.visualize("dinov2_vitb14", "img.jpg", layers=[2, 5, 8, 11], out="row.png")   # scrub layers
-    ll.compare(["dino_vitb16", "mae_vitb16"], "img.jpg", layer=-1, out="cmp.png")    # compare models
+    ll.compare(["dino_vitb16", "mae_vitb16"], "img.jpg", layer=-1, out="cmp.png")  # compare models
 
 Beyond PCA, features can be colored with ``method="cosine"|"kmeans"|"foreground"|"saliency"``.
 Also available: :func:`correspond` (cross-image patch matching), :func:`batch` (render a whole
@@ -17,15 +17,12 @@ temporal models such as V-JEPA process the clip in one pass), :func:`attention` 
 for timm ViTs), and an opt-in on-disk feature cache (``cache=True``).
 """
 
-from typing import Optional, Sequence, Union
-from pathlib import Path
-
+from .attention import attention
+from .batch import batch
+from .correspond import correspond
 from .extractor import FeatureExtractor
 from .grid import FeatureGrid
-from .correspond import correspond
-from .batch import batch
 from .video import video
-from .attention import attention
 
 __version__ = "0.4.0"
 __all__ = [

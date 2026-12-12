@@ -7,8 +7,8 @@ output), so block index ``i`` maps to ``hidden_states[i + 1]`` (``hidden_states_
 
 from __future__ import annotations
 
-from .base import LoadedModel
 from ..preprocess import IMAGENET_MEAN, IMAGENET_STD
+from .base import LoadedModel
 
 
 def load(identifier: str, img_size: int = 224, pretrained: bool = True) -> LoadedModel:

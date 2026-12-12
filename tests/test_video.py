@@ -1,4 +1,4 @@
-"""Video: temporal reshape (synthetic) + non-temporal per-frame filmstrip/GIF (CPU, no downloads)."""
+"""Video: temporal reshape (synthetic) + per-frame filmstrip/GIF (CPU, no downloads)."""
 
 from pathlib import Path
 

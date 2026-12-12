@@ -9,7 +9,6 @@ Adapted from ``FrozenBackbone``.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict
 
 import torch
 import torch.nn as nn
@@ -37,8 +36,8 @@ def _is_state_dict(payload) -> bool:
     )
 
 
-def _clean_state_dict(state_dict: Dict[str, object]) -> Dict[str, torch.Tensor]:
-    cleaned: Dict[str, torch.Tensor] = {}
+def _clean_state_dict(state_dict: dict[str, object]) -> dict[str, torch.Tensor]:
+    cleaned: dict[str, torch.Tensor] = {}
     prefixes = ("module.", "backbone.", "encoder.", "target_encoder.", "ema_encoder.")
     for key, val in state_dict.items():
         if not isinstance(val, (torch.Tensor, nn.Parameter)):
@@ -55,7 +54,7 @@ def _clean_state_dict(state_dict: Dict[str, object]) -> Dict[str, torch.Tensor]:
     return cleaned
 
 
-def _extract_encoder_state(payload) -> Dict[str, torch.Tensor]:
+def _extract_encoder_state(payload) -> dict[str, torch.Tensor]:
     if _is_state_dict(payload):
         cleaned = _clean_state_dict(payload)
         if cleaned:

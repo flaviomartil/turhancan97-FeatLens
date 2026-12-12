@@ -1,11 +1,10 @@
-"""v0.2 visualization methods — cosine / k-means / foreground / correspondence (CPU, random weights)."""
+"""v0.2 methods: cosine / k-means / foreground / correspondence (CPU, random weights)."""
 
 import numpy as np
 import torch
 
 import featlens as ll
-from featlens import FeatureGrid
-from featlens import methods
+from featlens import FeatureGrid, methods
 
 
 def _fmap(h=14, w=14, d=32):
@@ -48,7 +47,7 @@ def test_foreground_is_binary():
 
 def test_grid_methods_render(tmp_path):
     for method in ("cosine", "kmeans", "foreground", "saliency"):
-        out = FeatureGrid(
+        FeatureGrid(
             ["vit_tiny_patch16_224"],
             layers=[2, -1],
             pretrained=False,
@@ -60,7 +59,7 @@ def test_grid_methods_render(tmp_path):
 
 
 def test_correspond_render(tmp_path):
-    out = ll.correspond(
+    ll.correspond(
         "vit_tiny_patch16_224",
         "examples/images/cat.jpg",
         "examples/images/coffee.jpg",

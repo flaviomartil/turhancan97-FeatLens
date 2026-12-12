@@ -11,7 +11,6 @@ Bounded to timm ViT-family (hook-mode, non-temporal) models; raises a clear erro
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional, Union
 
 import numpy as np
 import torch
@@ -21,7 +20,7 @@ from . import methods
 from .adapters import real_index
 from .extractor import FeatureExtractor
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 
 def _rollout(attn_layers, head: str, discard_ratio: float) -> np.ndarray:
@@ -51,7 +50,7 @@ def _rollout(attn_layers, head: str, discard_ratio: float) -> np.ndarray:
 
 
 def attention(
-    model: Union[str, FeatureExtractor],
+    model: str | FeatureExtractor,
     image: PathLike,
     *,
     layer: int = -1,
@@ -61,10 +60,10 @@ def attention(
     colormap: str = "turbo",
     overlay: bool = False,
     overlay_alpha: float = 0.5,
-    out: Optional[PathLike] = None,
+    out: PathLike | None = None,
     return_data: bool = False,
     pretrained: bool = True,
-    device: Optional[str] = None,
+    device: str | None = None,
     resize_mode: str = "squash",
 ):
     """Attention-rollout heatmap for a timm ViT, up to ``layer``.

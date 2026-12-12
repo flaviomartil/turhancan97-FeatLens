@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 import featlens as ll
@@ -45,6 +44,7 @@ def test_attention_overlay_writes(tmp_path):
 def test_attention_rejects_non_vit():
     # A callable/custom model is not a hook-mode ViT -> clear NotImplementedError.
     import torch.nn as nn
+
     from featlens import FeatureExtractor
     from featlens.adapters import custom_adapter
 

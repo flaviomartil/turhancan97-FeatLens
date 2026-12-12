@@ -1,7 +1,5 @@
 """Multi-seed + mutual-NN correspondence (CPU, random weights — no downloads)."""
 
-from pathlib import Path
-
 import featlens as ll
 
 IMG = "examples/images/cat.jpg"

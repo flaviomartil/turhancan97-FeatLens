@@ -3,7 +3,8 @@
 Two paths:
 
 - **Temporal models** (V-JEPA, ``lm.uses_temporal``): the clip is fed once and the spatiotemporal
-  token sequence is split into per-time-step grids (:func:`featlens.tokens.tokens_to_spatiotemporal`).
+  token sequence is split into per-time-step grids
+  (:func:`featlens.tokens.tokens_to_spatiotemporal`).
 - **Any 2D model**: each sampled frame is run independently — a per-frame feature map. This is the
   dependency-free baseline and works for every registry model.
 
@@ -12,9 +13,8 @@ Input is a video file (needs the ``featlens[video]`` extra) or a directory / glo
 
 from __future__ import annotations
 
-from io import BytesIO
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Union
 
 import numpy as np
 import torch
@@ -25,7 +25,7 @@ from . import methods
 from .extractor import FeatureExtractor
 from .pca import fit_pca_stats, get_pca_map
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 _VIDEO_EXTS = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".gif")
 
 
@@ -79,18 +79,18 @@ def video(
     model,
     src: PathLike,
     *,
-    layers: Optional[Sequence[int]] = None,
+    layers: Sequence[int] | None = None,
     n_frames: int = 16,
     method: str = "pca",
     img_size: int = 256,
     colormap: str = "turbo",
     k: int = 6,
     seed=None,
-    out: Optional[PathLike] = None,
-    gif: Optional[PathLike] = None,
+    out: PathLike | None = None,
+    gif: PathLike | None = None,
     fps: int = 4,
     pretrained: bool = True,
-    device: Optional[str] = None,
+    device: str | None = None,
     resize_mode: str = "squash",
     interpolation_size: int = 224,
     share_pca: bool = True,
@@ -124,16 +124,20 @@ def video(
         clip = tens[:T].permute(1, 0, 2, 3).unsqueeze(0)  # [1, C, T, H, W]
         maps = ex.extract_clip(clip, n_temporal=T // tubelet)[0]  # [L, T', D, h, w]
         n_steps = maps.shape[1]
-        get_fmap = lambda l, t: rearrange(maps[l, t], "d h w -> h w d")
+
+        def get_fmap(layer, t):
+            return rearrange(maps[layer, t], "d h w -> h w d")
     else:
         feats = ex(tens)  # [T, L, D, h, w]
         n_steps = feats.shape[0]
-        get_fmap = lambda l, t: rearrange(feats[t, l], "d h w -> h w d")
+
+        def get_fmap(layer, t):
+            return rearrange(feats[t, layer], "d h w -> h w d")
 
     # tiles[layer][step] -> interpolated RGB
     tiles = [[None] * n_steps for _ in range(n_layers)]
-    for l in range(n_layers):
-        fmaps = [get_fmap(l, t).cpu() for t in range(n_steps)]
+    for li in range(n_layers):
+        fmaps = [get_fmap(li, t).cpu() for t in range(n_steps)]
         # Shared PCA basis across the row's frames keeps colors comparable over time.
         pca_stats = (
             fit_pca_stats(torch.stack(fmaps, dim=0))
@@ -142,7 +146,7 @@ def video(
         )
         for t in range(n_steps):
             rgb = _colorize(fmaps[t], method, seed, k, colormap, pca_stats=pca_stats)
-            tiles[l][t] = np.clip(_interp_rgb(rgb, interpolation_size, method), 0, 1)
+            tiles[li][t] = np.clip(_interp_rgb(rgb, interpolation_size, method), 0, 1)
 
     out_path = _filmstrip(tiles, [str(x) for x in ex.layers], n_steps, out) if out else None
     gif_path = gif if gif else (str(Path(out).with_suffix(".gif")) if out else None)

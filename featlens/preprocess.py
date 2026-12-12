@@ -7,17 +7,17 @@ SigLIP / CLIP / ImageNet checkpoints are all fed correctly without any runtime r
 
 from __future__ import annotations
 
-from typing import Sequence, Tuple
+from collections.abc import Sequence
 
 import numpy as np
 import torch
 
-IMAGENET_MEAN: Tuple[float, float, float] = (0.485, 0.456, 0.406)
-IMAGENET_STD: Tuple[float, float, float] = (0.229, 0.224, 0.225)
-CLIP_MEAN: Tuple[float, float, float] = (0.48145466, 0.4578275, 0.40821073)
-CLIP_STD: Tuple[float, float, float] = (0.26862954, 0.26130258, 0.27577711)
-SIGLIP_MEAN: Tuple[float, float, float] = (0.5, 0.5, 0.5)
-SIGLIP_STD: Tuple[float, float, float] = (0.5, 0.5, 0.5)
+IMAGENET_MEAN: tuple[float, float, float] = (0.485, 0.456, 0.406)
+IMAGENET_STD: tuple[float, float, float] = (0.229, 0.224, 0.225)
+CLIP_MEAN: tuple[float, float, float] = (0.48145466, 0.4578275, 0.40821073)
+CLIP_STD: tuple[float, float, float] = (0.26862954, 0.26130258, 0.27577711)
+SIGLIP_MEAN: tuple[float, float, float] = (0.5, 0.5, 0.5)
+SIGLIP_STD: tuple[float, float, float] = (0.5, 0.5, 0.5)
 
 _NAMED = {
     "imagenet": (IMAGENET_MEAN, IMAGENET_STD),
@@ -26,7 +26,7 @@ _NAMED = {
 }
 
 
-def resolve_mean_std(norm) -> Tuple[Sequence[float], Sequence[float]]:
+def resolve_mean_std(norm) -> tuple[Sequence[float], Sequence[float]]:
     """Resolve a normalization spec to (mean, std).
 
     ``norm`` may be a named string ("imagenet"/"clip"/"siglip"), a (mean, std) pair,
@@ -51,8 +51,8 @@ class _ResizeLongestPad:
         self.fill = fill
 
     def __call__(self, img):
-        from torchvision.transforms import functional as TF
         from torchvision.transforms import InterpolationMode
+        from torchvision.transforms import functional as TF
 
         w, h = img.size
         scale = self.size / max(w, h)
@@ -73,7 +73,8 @@ def build_transform(
     ``resize_mode``:
       - ``"squash"`` (default): resize to ``img_size x img_size`` (may distort aspect ratio).
       - ``"crop"``  : resize the shortest side to ``img_size``, then center-crop (aspect preserved).
-      - ``"pad"``   : resize the longest side to ``img_size``, then pad to a square (whole image kept).
+      - ``"pad"``   : resize the longest side to ``img_size``, then pad to a square
+        (whole image kept).
     All modes yield a square ``img_size x img_size`` tensor (so the feature grid stays square).
     """
     from torchvision import transforms as T

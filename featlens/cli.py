@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import List
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -111,7 +110,7 @@ def _load_config(path: str) -> dict:
         return yaml.safe_load(f) or {}
 
 
-def main(argv: List[str] = None) -> None:
+def main(argv: list[str] = None) -> None:
     args = _build_parser().parse_args(argv)
     cfg = _load_config(args.config) if args.config else {}
 

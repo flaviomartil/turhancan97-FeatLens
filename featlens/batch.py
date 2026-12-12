@@ -8,19 +8,19 @@ list of paths. The opt-in feature cache (``cache=True``) still applies, so re-ru
 from __future__ import annotations
 
 import glob as _glob
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
 
 from .grid import FeatureGrid
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 # Image extensions we expand a directory / glob to (case-insensitive).
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")
 _GLOB_CHARS = ("*", "?", "[")
 
 
-def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
+def _expand_images(images: PathLike | Sequence[PathLike]) -> list[Path]:
     """Resolve a directory / glob / file / list into a flat list of image paths.
 
     - a **directory** -> its image files, sorted by name;
@@ -29,7 +29,7 @@ def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
     - a **list/tuple** -> each entry expanded and concatenated (so a list of dirs works).
     """
     if isinstance(images, (list, tuple)):
-        out: List[Path] = []
+        out: list[Path] = []
         for item in images:
             out.extend(_expand_images(item))
         return out
@@ -46,19 +46,19 @@ def _expand_images(images: Union[PathLike, Sequence[PathLike]]) -> List[Path]:
 
 def batch(
     models,
-    images: Union[PathLike, Sequence[PathLike]],
+    images: PathLike | Sequence[PathLike],
     out_dir: PathLike,
     *,
     mode: str = "grid",
-    layers: Optional[Sequence[int]] = None,
+    layers: Sequence[int] | None = None,
     layer: int = -1,
     out_suffix: str = "",
     overlay: bool = False,
     overlay_alpha: float = 0.45,
     figscale: float = 2.6,
-    montage: Optional[PathLike] = None,
+    montage: PathLike | None = None,
     **kwargs,
-) -> List[str]:
+) -> list[str]:
     """Render one figure per image into ``out_dir`` and return the written paths.
 
     ``models``/``images`` mirror :func:`featlens.grid`; ``images`` may be a directory, a glob, a
@@ -93,7 +93,7 @@ def batch(
     out_root = Path(out_dir)
     out_root.mkdir(parents=True, exist_ok=True)
 
-    written: List[str] = []
+    written: list[str] = []
     seen: set = set()
     n = len(paths)
     for i, img in enumerate(paths, start=1):

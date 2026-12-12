@@ -19,23 +19,23 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import Callable, Optional, Sequence, Union
+from collections.abc import Callable, Sequence
 
 import torch.nn as nn
 
-from .base import LoadedModel
 from ..preprocess import IMAGENET_MEAN, IMAGENET_STD
 from . import custom_adapter
+from .base import LoadedModel
 
 
 def load(
     repo_dir: str,
     builder: Callable[[], nn.Module],
     *,
-    patch_size: Optional[int] = None,
-    hook_target: Optional[Union[str, Callable]] = None,
-    feature_fn: Optional[Callable] = None,
-    num_blocks: Optional[int] = None,
+    patch_size: int | None = None,
+    hook_target: str | Callable | None = None,
+    feature_fn: Callable | None = None,
+    num_blocks: int | None = None,
     mean: Sequence[float] = IMAGENET_MEAN,
     std: Sequence[float] = IMAGENET_STD,
     name: str = "external",

@@ -7,22 +7,22 @@ the single contract the visualization layer consumes. Derived from the proven
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
 
 import torch
 import torch.nn as nn
 
 from .adapters import LoadedModel, load_spec, real_index
-from .tokens import tokens_to_grid
 from .preprocess import build_transform, denormalize
+from .tokens import tokens_to_grid
 
 
 class FeatureExtractor(nn.Module):
     def __init__(
         self,
-        model: Union[str, LoadedModel],
-        layers: Optional[Sequence[int]] = None,
+        model: str | LoadedModel,
+        layers: Sequence[int] | None = None,
         img_size: int = 224,
         pretrained: bool = True,
         frozen: bool = True,
@@ -70,7 +70,7 @@ class FeatureExtractor(nn.Module):
     def transform(self):
         return build_transform(self.img_size, self.mean, self.std, self.resize_mode)
 
-    def load_images(self, paths: Sequence[Union[str, Path]]) -> torch.Tensor:
+    def load_images(self, paths: Sequence[str | Path]) -> torch.Tensor:
         from PIL import Image
 
         tf = self.transform
@@ -163,7 +163,7 @@ class FeatureExtractor(nn.Module):
             torch.stack(maps, dim=1).permute(2, 1, 0, 3, 4, 5).contiguous()
         )  # [B, L, T', D, h, w]
 
-    def _extract_via_hooks(self, images, h_feat, w_feat) -> List[torch.Tensor]:
+    def _extract_via_hooks(self, images, h_feat, w_feat) -> list[torch.Tensor]:
         self._features.clear()
         # V-JEPA 2.1 encoders expose an out_layers shortcut that conflicts with arbitrary
         # block hooks; disable it for the duration of the forward.
@@ -183,7 +183,7 @@ class FeatureExtractor(nn.Module):
             out.append(grid)
         return out
 
-    def _extract_hidden_states(self, images, h_feat, w_feat) -> List[torch.Tensor]:
+    def _extract_hidden_states(self, images, h_feat, w_feat) -> list[torch.Tensor]:
         out = self._run_model(images, output_hidden_states=True)
         hs = out.hidden_states  # tuple len num_blocks+1
         result = []

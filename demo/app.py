@@ -110,7 +110,7 @@ def render_view(image, model, layer, method, k, seed):
             device=None,
         )
     except Exception as e:  # e.g. layer index out of range for a 12-block ViT-S/B
-        raise gr.Error(f"{type(e).__name__}: {e}")
+        raise gr.Error(f"{type(e).__name__}: {e}") from e
     return out
 
 
@@ -152,7 +152,7 @@ def render_correspond(image_a, image_b, model, layer, seed, topk):
             out=out,
         )
     except Exception as e:
-        raise gr.Error(f"{type(e).__name__}: {e}")
+        raise gr.Error(f"{type(e).__name__}: {e}") from e
     return out
 
 

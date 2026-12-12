@@ -14,9 +14,19 @@ MUSTARD, ORANGE, GREEN, YELLOW = (234, 179, 77), (255, 127, 80), (52, 199, 89), 
 PALETTE = [BLUE, PINK, TEAL, PURPLE, MUSTARD, ORANGE, GREEN, YELLOW]
 INK, MUTED = (29, 29, 31), (110, 112, 120)
 F = "/usr/share/fonts/truetype/dejavu/"
-bold = lambda s: ImageFont.truetype(F + "DejaVuSans-Bold.ttf", s)
-reg = lambda s: ImageFont.truetype(F + "DejaVuSans.ttf", s)
-mono = lambda s: ImageFont.truetype(F + "DejaVuSansMono.ttf", s)
+
+
+def bold(size):
+    return ImageFont.truetype(F + "DejaVuSans-Bold.ttf", size)
+
+
+def reg(size):
+    return ImageFont.truetype(F + "DejaVuSans.ttf", size)
+
+
+def mono(size):
+    return ImageFont.truetype(F + "DejaVuSansMono.ttf", size)
+
 
 img = Image.new("RGB", (W, H), "white")
 d = ImageDraw.Draw(img)

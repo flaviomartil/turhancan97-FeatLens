@@ -52,7 +52,7 @@ HOLD = 3  # frames held at each keypoint (a "click" pause)
 def _seed_path():
     path = []
     for a, b in zip(KEYPOINTS, KEYPOINTS[1:]):
-        for h in range(HOLD):
+        for _ in range(HOLD):
             path.append(a)
         for s in range(1, STEPS_BETWEEN + 1):
             t = s / (STEPS_BETWEEN + 1)

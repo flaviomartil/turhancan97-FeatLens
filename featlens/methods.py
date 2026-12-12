@@ -5,7 +5,8 @@ turns the *same* dense map into a different view:
 
 - ``"cosine"``     — cosine similarity of every patch to a **seed** patch (a heatmap).
 - ``"kmeans"``     — unsupervised k-means clustering of the patches (a segmentation map).
-- ``"foreground"`` — fg/bg mask from the first robust-PCA component (reuses :func:`pca.get_robust_pca`).
+- ``"foreground"`` — fg/bg mask from the first robust-PCA component
+  (reuses :func:`pca.get_robust_pca`).
 
 These operate on the **native patch grid** (e.g. 16×16), not on an upscaled map: clustering /
 similarity are computed per patch and the resulting small RGB tile is interpolated afterwards by
@@ -15,7 +16,7 @@ torch tensor, output ``[h, w, 3]`` numpy float array in ``[0, 1]``.
 
 from __future__ import annotations
 
-from typing import Optional, Sequence, Tuple
+from collections.abc import Sequence
 
 import numpy as np
 import torch
@@ -41,7 +42,7 @@ def colorize(
     fmap: torch.Tensor,
     method: str = "pca",
     *,
-    seed: Optional[Sequence[float]] = None,
+    seed: Sequence[float] | None = None,
     k: int = 6,
     colormap: str = "turbo",
     mark_seed: bool = True,
@@ -81,12 +82,12 @@ def colorize(
 
 
 def method_scalar(
-    fmap: torch.Tensor, method: str, *, seed: Optional[Sequence[float]] = None
-) -> Optional[np.ndarray]:
+    fmap: torch.Tensor, method: str, *, seed: Sequence[float] | None = None
+) -> np.ndarray | None:
     """The scalar field underlying a method (``[h, w]``), or ``None`` if it has none.
 
     ``cosine`` → similarity to the seed in ``[-1, 1]``; ``saliency`` → normalized magnitude in
-    ``[0, 1]``. ``pca`` / ``kmeans`` / ``foreground`` have no single scalar field, so return ``None``.
+    ``[0, 1]``. ``pca`` / ``kmeans`` / ``foreground`` have no single scalar field: ``None``.
     """
     if method == "cosine":
         return cosine_similarity_map(fmap, seed if seed is not None else (0.5, 0.5))
@@ -96,7 +97,7 @@ def method_scalar(
 
 
 # ---- cosine similarity ----------------------------------------------------
-def seed_to_cell(seed_xy: Sequence[float], h: int, w: int) -> Tuple[int, int]:
+def seed_to_cell(seed_xy: Sequence[float], h: int, w: int) -> tuple[int, int]:
     """Normalized image coords ``(x, y) in [0, 1]`` -> grid cell ``(row, col)``."""
     x, y = float(seed_xy[0]), float(seed_xy[1])
     r = min(max(int(y * h), 0), h - 1)
@@ -105,7 +106,7 @@ def seed_to_cell(seed_xy: Sequence[float], h: int, w: int) -> Tuple[int, int]:
 
 
 def cosine_similarity_map(fmap: torch.Tensor, seed_xy: Sequence[float]) -> np.ndarray:
-    """Cosine similarity of each patch in ``[h, w, D]`` to the seed patch -> ``[h, w]`` in [-1, 1]."""
+    """Cosine similarity of each patch in ``[h, w, D]`` to the seed -> ``[h, w]`` in [-1, 1]."""
     if fmap.dim() == 4:
         fmap = fmap[0]
     h, w, _ = fmap.shape
@@ -186,7 +187,8 @@ def foreground_mask(
 
 # ---- saliency (activation magnitude) -------------------------------------
 def saliency_map(fmap: torch.Tensor) -> np.ndarray:
-    """Per-patch feature **L2 norm** of ``[h, w, D]``, min-max normalized to ``[0, 1]`` (``[h, w]``).
+    """Per-patch feature **L2 norm** of ``[h, w, D]``, min-max normalized to ``[0, 1]``
+    (``[h, w]``).
 
     A quick "where does the model put energy" view — high where patch activations are strong.
     """

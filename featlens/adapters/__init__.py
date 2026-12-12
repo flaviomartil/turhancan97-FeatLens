@@ -8,9 +8,9 @@ string-dispatched — call ``custom_adapter.load(model, ...)`` /
 
 from __future__ import annotations
 
-from .base import LoadedModel, infer_patch_size, real_index
-from . import timm_adapter, hf_adapter, torchhub_adapter, custom_adapter, external_adapter
 from ..registry import resolve_spec
+from . import custom_adapter, external_adapter, hf_adapter, timm_adapter, torchhub_adapter
+from .base import LoadedModel, infer_patch_size, real_index
 
 _STRING_BACKENDS = {
     "timm": timm_adapter.load,

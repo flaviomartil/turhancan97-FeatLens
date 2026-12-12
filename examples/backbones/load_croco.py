@@ -15,9 +15,8 @@ slower pure-PyTorch version, which is fine for visualization.
 from __future__ import annotations
 
 import torch
-from torch import nn
-
 from common import cli, download, norm2_hook, require_repo
+from torch import nn
 
 from featlens.adapters import external_adapter
 

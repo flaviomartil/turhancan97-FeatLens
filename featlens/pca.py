@@ -9,11 +9,9 @@ one model (consistent colors when scrubbing layers).
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import torch
 
-PcaStats = Tuple[torch.Tensor, torch.Tensor, torch.Tensor]  # (reduction_mat, rgb_min, rgb_max)
+PcaStats = tuple[torch.Tensor, torch.Tensor, torch.Tensor]  # (reduction_mat, rgb_min, rgb_max)
 
 
 def get_robust_pca(
@@ -62,7 +60,7 @@ def fit_pca_stats(
 
 def get_pca_map(
     feature_map: torch.Tensor,
-    pca_stats: Optional[PcaStats] = None,
+    pca_stats: PcaStats | None = None,
     outlier_threshold: float = 2.0,
     remove_first_component: bool = False,
 ):

@@ -8,8 +8,8 @@ so colors are comparable when scrubbing a model's layers).
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import torch
@@ -21,7 +21,7 @@ from .cache import FeatureCache, make_key
 from .extractor import FeatureExtractor
 from .pca import fit_pca_stats, get_pca_map
 
-ModelSpec = Union[str, FeatureExtractor, Tuple[str, str]]
+ModelSpec = str | FeatureExtractor | tuple[str, str]
 
 
 def _maybe_stack(grid):
@@ -40,21 +40,21 @@ class FeatureGrid:
     def __init__(
         self,
         models: Sequence[ModelSpec],
-        layers: Optional[Sequence[int]] = None,
+        layers: Sequence[int] | None = None,
         img_size: int = 224,
         pretrained: bool = True,
-        device: Optional[str] = None,
+        device: str | None = None,
         basis: str = "per_tile",
         outlier_threshold: float = 2.0,
         remove_first_component: bool = False,
         interpolation_size: int = 224,
         resize_mode: str = "squash",
         method: str = "pca",
-        seed: Optional[Sequence[float]] = None,
+        seed: Sequence[float] | None = None,
         k: int = 6,
         colormap: str = "turbo",
         cache: bool = False,
-        cache_dir: Optional[str] = None,
+        cache_dir: str | None = None,
     ):
         if basis not in ("per_tile", "shared_per_model"):
             raise ValueError("basis must be 'per_tile' or 'shared_per_model'.")
@@ -77,7 +77,7 @@ class FeatureGrid:
         self.n_extractions = 0  # model forward passes actually run (for cache tests)
         self._models = [self._make_entry(m) for m in models]
 
-    def _make_entry(self, m: ModelSpec) -> Tuple[str, FeatureExtractor]:
+    def _make_entry(self, m: ModelSpec) -> tuple[str, FeatureExtractor]:
         if isinstance(m, FeatureExtractor):
             return self._short_label(m.name), m
         if isinstance(m, tuple):
@@ -125,7 +125,7 @@ class FeatureGrid:
             return self._extract(ex, pils)
 
         # Cached path: resolve per image, batch only the misses through one forward.
-        results: List[Optional[torch.Tensor]] = [None] * len(pils)
+        results: list[torch.Tensor | None] = [None] * len(pils)
         keys = [
             make_key(b, ex.name, self.img_size, self.resize_mode, ex.layers, self.pretrained)
             for b in img_bytes
@@ -213,8 +213,8 @@ class FeatureGrid:
 
     def render(
         self,
-        images: Union[str, Path, Sequence[Union[str, Path]]],
-        out_path: Optional[Union[str, Path]] = None,
+        images: str | Path | Sequence[str | Path],
+        out_path: str | Path | None = None,
         overlay: bool = False,
         overlay_alpha: float = 0.45,
         figscale: float = 2.6,
@@ -230,11 +230,11 @@ class FeatureGrid:
 
         n_rows = len(self._models)
         n_cols = len(self.layers)
-        tiles: List[List[np.ndarray]] = [[None] * n_cols for _ in range(n_rows)]
-        scalars: List[List[Optional[np.ndarray]]] = [[None] * n_cols for _ in range(n_rows)]
-        feature_stacks: List[np.ndarray] = []
+        tiles: list[list[np.ndarray]] = [[None] * n_cols for _ in range(n_rows)]
+        scalars: list[list[np.ndarray | None]] = [[None] * n_cols for _ in range(n_rows)]
+        feature_stacks: list[np.ndarray] = []
 
-        for r, (label, ex) in enumerate(self._models):
+        for r, (_label, ex) in enumerate(self._models):
             feats = self._features_for_model(ex, pils, img_bytes)  # [B, L, D, h, w]
             if include_features:
                 feature_stacks.append(feats.cpu().numpy())
@@ -261,7 +261,7 @@ class FeatureGrid:
                     scalars[r][c] = self._method_scalar(feats, c)
 
         row_labels = [lbl for lbl, _ in self._models]
-        col_labels = [str(l) for l in self.layers]
+        col_labels = [str(layer) for layer in self.layers]
         composed = self._compose(tiles, row_labels, col_labels, out_path, figscale)
         if not return_data:
             return composed

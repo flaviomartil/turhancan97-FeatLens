@@ -12,11 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence
 
 import torch
-
 
 DEFAULT_MAX_BYTES = 2 * 1024**3  # 2 GiB cap so the cache can't balloon after heavy use
 
@@ -59,7 +58,7 @@ def make_key(
 class FeatureCache:
     """Tiny content-addressed cache of feature tensors saved with ``torch.save``."""
 
-    def __init__(self, cache_dir: Optional[str] = None, max_bytes: Optional[int] = None):
+    def __init__(self, cache_dir: str | None = None, max_bytes: int | None = None):
         self.dir = Path(cache_dir) if cache_dir else default_cache_dir()
         self.dir.mkdir(parents=True, exist_ok=True)
         self.max_bytes = default_max_bytes() if max_bytes is None else int(max_bytes)
@@ -67,7 +66,7 @@ class FeatureCache:
     def _path(self, key: str) -> Path:
         return self.dir / f"{key}.pt"
 
-    def get(self, key: str) -> Optional[torch.Tensor]:
+    def get(self, key: str) -> torch.Tensor | None:
         p = self._path(key)
         if not p.exists():
             return None
@@ -88,7 +87,7 @@ class FeatureCache:
         os.replace(tmp, path)  # atomic so readers never see a partial file
         self._evict(keep=path)
 
-    def _evict(self, keep: Optional[Path] = None) -> None:
+    def _evict(self, keep: Path | None = None) -> None:
         """Drop least-recently-used entries until the cache is back under ``max_bytes``.
 
         ``keep`` is never evicted (the entry just written), so a fresh ``put`` can't delete

@@ -331,7 +331,7 @@ class PCAScene(NarratedScene):
                 run_time=min(2.0, vo.duration * 0.35),
             )
 
-        # ---- outro: real FeatLens output across layers --------------------------------------------
+        # ---- outro: real FeatLens output across layers ---------------------------------------
         dots.clear_updaters()
         everything = [m for m in self.mobjects if m is not angle]
         row = ImageMobject(str(HERE.parent / "examples" / "feat_cat_hires.png"))

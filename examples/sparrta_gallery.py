@@ -34,7 +34,10 @@ from featlens.pca import fit_pca_stats, get_pca_map
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "backbones"))
-import load_croco, load_maskfeat, load_spa, load_vggt  # noqa: E402
+import load_croco
+import load_maskfeat
+import load_spa
+import load_vggt  # noqa: E402
 
 SCENES = {
     "bridge": HERE / "images" / "sparrta_bridge.jpg",

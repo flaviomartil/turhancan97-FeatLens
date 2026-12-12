@@ -13,8 +13,6 @@ Registry seeded from ``adaptive_multi_layer_dense_fusion``'s ``FrozenBackbone``.
 
 from __future__ import annotations
 
-from typing import Tuple
-
 # Friendly name -> timm identifier.
 BACKBONE_REGISTRY = {
     "dinov3_vitl16": "vit_large_patch16_dinov3.lvd1689m",
@@ -64,7 +62,7 @@ VJEPA_ENTRYPOINTS = {
 _BACKENDS = {"timm", "hf", "hub", "external", "custom"}
 
 
-def resolve_spec(spec: str) -> Tuple[str, str]:
+def resolve_spec(spec: str) -> tuple[str, str]:
     """Resolve a model spec to ``(backend, identifier)``.
 
     Explicit ``backend:ident`` wins. Otherwise V-JEPA names route to ``hub``,

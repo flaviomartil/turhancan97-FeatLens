@@ -82,7 +82,7 @@ def synthesize(text: str, voice: str = VOICE):
 
 
 def _merge_display_phrases(words):
-    """Merge spelled-out number phrases into single display tokens ("seven hundred ..." -> "768")."""
+    """Merge spelled-out number phrases into one display token ("seven hundred ..." -> "768")."""
     out, i = [], 0
     phrases = sorted(((p.split(" "), d) for p, d in DISPLAY.items()), key=lambda x: -len(x[0]))
     while i < len(words):

@@ -1,6 +1,5 @@
 """Feature cache — round-trip, hit avoids recompute, content invalidation (CPU, random weights)."""
 
-import numpy as np
 import torch
 
 from featlens import FeatureGrid

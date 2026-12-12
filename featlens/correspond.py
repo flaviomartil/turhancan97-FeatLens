@@ -8,8 +8,8 @@ small renderer rather than bending :class:`featlens.FeatureGrid`.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Union
 
 import numpy as np
 import torch
@@ -37,9 +37,9 @@ def _as_seed_list(seed):
 
 
 def correspond(
-    model: Union[str, FeatureExtractor],
-    img_a: Union[str, Path],
-    img_b: Union[str, Path],
+    model: str | FeatureExtractor,
+    img_a: str | Path,
+    img_b: str | Path,
     *,
     layer: int = -1,
     seed: Sequence = (0.5, 0.5),
@@ -48,12 +48,12 @@ def correspond(
     img_size: int = 224,
     resize_mode: str = "squash",
     pretrained: bool = True,
-    device: Optional[str] = None,
+    device: str | None = None,
     colormap: str = "turbo",
     interpolation_size: int = 224,
     arrows: bool = True,
     return_data: bool = False,
-    out: Optional[Union[str, Path]] = None,
+    out: str | Path | None = None,
 ):
     """Render seed-patch correspondence between two images, as three panels.
 
@@ -105,7 +105,7 @@ def correspond(
             flags.append(is_mutual)
         groups.append(((r, c), cells, flags, sim))
 
-    # Combined heatmap: max similarity across seeds (identical to the single seed's map for one seed).
+    # Combined heatmap: max similarity across seeds (equal to the seed's own map for one seed).
     sim_stack = np.stack([g[3] for g in groups], axis=0)
     heat = apply_colormap((sim_stack.max(axis=0) + 1.0) / 2.0, colormap)  # [h, w, 3]
 
@@ -155,8 +155,8 @@ def _compose_triple(src_a, src_b, heat_b, groups, grid_hw, size, arrows, out, co
     import matplotlib
 
     matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     import matplotlib.patheffects as pe
+    import matplotlib.pyplot as plt
     from matplotlib.patches import ConnectionPatch
 
     h, w = grid_hw
@@ -200,7 +200,7 @@ def _compose_triple(src_a, src_b, heat_b, groups, grid_hw, size, arrows, out, co
                     path_effects=outline,
                 )
             if arrows:
-                # Arrow from the seed (panel 0) to this match on the *original* target photo (panel 1).
+                # Arrow from the seed (panel 0) to this match on the *original* target (panel 1).
                 con = ConnectionPatch(
                     xyA=(sx, sy),
                     coordsA=axes[0].transData,

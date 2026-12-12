@@ -6,8 +6,6 @@ All feature maps shown are real FeatLens outputs (prepare_data.py / prepare_scen
 """
 
 import numpy as np
-from manim import *  # noqa: F403
-
 from common import (
     ASSETS,
     MONO,
@@ -16,8 +14,8 @@ from common import (
     label,
     load_json,
     point_on,  # noqa: E402
-    to_color,
 )
+from manim import *  # noqa: F403
 from palette import (
     BACKGROUND,
     CLUSTERS,
@@ -601,15 +599,15 @@ class CodeScene(NarratedScene):
         )
         tiles = (
             Group(
-                *[image(ASSETS / "visualize" / f"layer_{l}.png", height=2.5) for l in (2, 5, 8, 11)]
+                *[image(ASSETS / "visualize" / f"layer_{n}.png", height=2.5) for n in (2, 5, 8, 11)]
             )
             .arrange(RIGHT, buff=0.3)
             .next_to(panel, DOWN, 0.6)
         )
         caps = VGroup(
             *[
-                label(f"layer {l}", 22, LAYER).next_to(t, DOWN, 0.15)
-                for t, l in zip(tiles, (2, 5, 8, 11))
+                label(f"layer {n}", 22, LAYER).next_to(t, DOWN, 0.15)
+                for t, n in zip(tiles, (2, 5, 8, 11))
             ]
         )
 
@@ -653,7 +651,7 @@ class CodeScene(NarratedScene):
             self.play(FadeOut(Group(panel, code, tiles, caps)), run_time=0.6)
             self.play(FadeIn(logo, scale=0.8), Write(name), run_time=1.0)
             self.play(
-                LaggedStart(*[FadeIn(l, shift=UP * 0.15) for l in links], lag_ratio=0.5),
+                LaggedStart(*[FadeIn(link, shift=UP * 0.15) for link in links], lag_ratio=0.5),
                 run_time=2.2,
             )
             self.wait(max(0.0, vo.duration - 5.6))

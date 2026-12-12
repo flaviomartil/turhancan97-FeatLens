@@ -65,7 +65,7 @@ select = ["E", "F", "I", "UP", "B"]
 ignore = ["B905"]
 
 [tool.ruff.lint.per-file-ignores]
-# Manim scenes use its standard `from manim import *` idiom.
-"video/*.py" = ["F403", "F405"]
+# Manim scenes use its standard `from manim import *` idiom; scripts set sys.path before imports.
+"video/*.py" = ["F403", "F405", "E402"]
 # Example scripts put their loader folder on sys.path before importing from it.
 "examples/**/*.py" = ["E402"]

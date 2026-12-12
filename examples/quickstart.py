@@ -30,6 +30,7 @@ for name in HERO_NAMES:
 #    horizontal row (the function stacks models vertically); cat_hires at 448px for a denser grid.
 def _compare_models():
     import matplotlib.pyplot as plt
+
     from featlens import FeatureExtractor, methods
 
     models = [("dino_vitb16", "DINO"), ("dinov2_vitb14", "DINOv2"), ("clip_large_openai", "CLIP")]
@@ -53,6 +54,7 @@ _compare_models()
 #     architecture and patch size throughout, so the differences are purely the training objective.
 def _compare_b16_market():
     import matplotlib.pyplot as plt
+
     from featlens import FeatureExtractor, methods
 
     models = [
@@ -141,6 +143,7 @@ ll.attention(
 #         plus a side-by-side GIF of the input frame next to its (per-frame) DINOv2 feature map.
 def _video_filmstrip():
     import tempfile
+
     import numpy as np
     from PIL import Image
 
@@ -200,6 +203,7 @@ ll.correspond(
 # 4) Bring your own model (escape hatch): any nn.Module via a feature_fn or hook target.
 import torch.nn as nn
 import torchvision
+
 from featlens import FeatureExtractor, methods
 from featlens.adapters import custom_adapter
 

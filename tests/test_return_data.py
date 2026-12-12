@@ -1,7 +1,5 @@
 """return_data=True on the public renderers (CPU, random weights — no downloads)."""
 
-import numpy as np
-
 import featlens as ll
 
 IMG = "examples/images/cat.jpg"

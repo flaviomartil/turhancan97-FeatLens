@@ -1,8 +1,9 @@
 """Shared helpers for the example loaders in this folder (not part of the featlens package).
 
-Each ``load_*.py`` exposes a ``load(...)`` function that returns a :class:`featlens.adapters.LoadedModel`,
-so the backbone can be passed to ``FeatureExtractor`` / ``FeatureGrid`` / ``ll.visualize`` like a
-built-in one, and a small command line that renders a layer row for one image.
+Each ``load_*.py`` exposes a ``load(...)`` function that returns a
+:class:`featlens.adapters.LoadedModel`, so the backbone can be passed to ``FeatureExtractor`` /
+``FeatureGrid`` / ``ll.visualize`` like a built-in one, and a small command line that renders a
+layer row for one image.
 
 Checkpoints are downloaded once into ``$FEATLENS_CACHE`` (default ``~/.cache/featlens``).
 """
@@ -11,8 +12,8 @@ from __future__ import annotations
 
 import argparse
 import os
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import torch
 
@@ -69,7 +70,7 @@ def norm2_hook(blocks_attr: str = "blocks"):
 
 
 def check_state_dict(result, allowed_missing: Iterable[str] = ()) -> None:
-    """Fail loudly unless a non-strict ``load_state_dict`` only missed ``allowed_missing`` prefixes."""
+    """Fail unless a non-strict ``load_state_dict`` only missed ``allowed_missing`` prefixes."""
     allowed = tuple(allowed_missing)
     missing = [k for k in result.missing_keys if not k.startswith(allowed)]
     if missing or result.unexpected_keys:

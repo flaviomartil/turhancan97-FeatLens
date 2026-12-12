@@ -1,9 +1,10 @@
 """MaskFeat (Wei et al., 2022): feature maps from the OpenMMLab MaskFeat ViT-B/16.
 
-MaskFeat's released weights come from OpenMMLab (mmselfsup), which normally needs ``mmcls``/``mmcv``.
-The backbone is a standard ViT-B/16, so this loader renames the OpenMMLab keys to timm's and loads them
-into FeatLens's own timm ViT-B/16, with no OpenMMLab install. A strict key check guarantees that every
-encoder weight is mapped. Inputs use ImageNet mean/std.
+MaskFeat's released weights come from OpenMMLab (mmselfsup), which normally needs
+``mmcls``/``mmcv``. The backbone is a standard ViT-B/16, so this loader renames the OpenMMLab
+keys to timm's and loads them into FeatLens's own timm ViT-B/16, with no OpenMMLab install.
+A strict key check guarantees that every encoder weight is mapped. Inputs use ImageNet
+mean/std.
 
     python examples/backbones/load_maskfeat.py --image my.jpg
 """
@@ -15,7 +16,6 @@ import re
 import types
 
 import torch
-
 from common import IMAGENET_MEAN, IMAGENET_STD, check_state_dict, cli, download, resample_pos_embed
 
 from featlens.adapters import timm_adapter
@@ -72,8 +72,8 @@ _PICKLE = types.SimpleNamespace(Unpickler=_Unpickler, load=pickle.load, __name__
 
 
 def load(img_size: int = 224):
-    # OpenMMLab checkpoints also pickle mmengine metadata objects, hence weights_only=False with an
-    # unpickler that replaces those classes by placeholders (only load checkpoints you trust this way).
+    # OpenMMLab checkpoints also pickle mmengine metadata objects, hence weights_only=False with
+    # an unpickler that replaces those classes by placeholders. Only load trusted checkpoints so.
     ckpt = torch.load(
         download(CHECKPOINT, "maskfeat_vitb16.pth"),
         map_location="cpu",
