@@ -18,10 +18,10 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: docs/requirements.txt
       - name: Install docs deps
-        # Single source: the pinned `docs` extra in pyproject.toml (same install as local).
-        run: pip install -e ".[docs]"
+        # Single source: pinned docs requirements (avoids installing featlens/PyTorch).
+        run: pip install -r docs/requirements.txt
       - name: Build site (strict)
         run: mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3
